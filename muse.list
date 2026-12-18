@@ -1,0 +1,30 @@
+# Meta Muse (personal AI agent) + Meta Model API — Loon rule subscription
+# Policy group "AI" below must match your existing group name.
+# Sources: nullgen-inc/ai-blocklist muse.domains.txt (2026-09-30), kenzok8/ruleset rule/Muse.list,
+# Meta dev docs dev.meta.ai / api.meta.ai, seminal.ai Meta reference, rohanadwankar.github.io Muse internals, leescot.com Muse AI internals.
+
+# Muse app: site, session backend, agent app hosting
+DOMAIN-SUFFIX,muse.ai
+DOMAIN,meta-agents-apps.workers.dev
+
+# Muse generated / user content
+DOMAIN-SUFFIX,metaaiusercontent.com
+DOMAIN-SUFFIX,ecto1usercontent.com
+
+# Muse Secure VM (Hatch) per-agent host: <uuid>.metaaivm.com, Noise WebSocket entry
+DOMAIN-SUFFIX,metaaivm.com
+
+# Hatch backend API
+DOMAIN,hatch-api.meta.ai
+
+# Meta shared login / Graph auth (kept on same egress as Muse to avoid session split)
+DOMAIN,auth.meta.com
+DOMAIN,meta.graph.meta.com
+
+# Meta AI shared login / assistant backend (covers dev/api/research.meta.ai)
+DOMAIN-SUFFIX,meta.ai
+
+# Meta Model API console + API base (Muse Spark / Image / Voice, Muse Code, Agent Engine)
+DOMAIN,dev.meta.ai
+DOMAIN,api.meta.ai
+DOMAIN,research.meta.ai
