@@ -1,6 +1,7 @@
 #!name = 美团去广告 · 自建版
 #!desc = 合并 ZenmoFeiShi、奶思、Release_wei、Blackmatrix7 上游并去重；去广告与精简项固定开启，适配 12.70.403 实机接口（促销坑位 / CPM 广告 / 广告联盟图）；仅保留 2 个 Loon 图形开关（隐藏底栏视频与小团AI、移除 AI 角标）。脚本自托管，地址固定。
 #!openUrl = https://apps.apple.com/app/id423084029
+#!icon = https://gcnk3o0b5jf9.doubao.link/app/app_17m7cknmtu3/icon.png
 #!author = ZenmoFeiShi / 奶思 / Release_wei / Blackmatrix7（合并去重 by Guo）
 #!tag = 去广告,美团,美团外卖
 #!loon_version = 3.5.3(1014)
@@ -135,6 +136,8 @@ http-response ^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture sc
 http-response ^https?:\/\/apimobile\.meituan\.com\/aggroup\/homepage\/display script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-首页模块净化
 http-response ^https?:\/\/feedguess\.meituan\.com\/group\/v2\/recommend\/homepage\/city\/\d+ script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-首页信息流
 http-response ^https?:\/\/assistify\.meituan\.com\/assistant\/homepage script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-助手角标
+http-response ^https?:\/\/portal-portm\.meituan\.com\/horn script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-底栏配置净化
+http-response ^https?:\/\/apimobile\.meituan\.com\/abtest\/ script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-AB配置净化
 [Mitm]
 # 只保留真正需要 Script / Rewrite 的主机；httpdns 等纯域名 REJECT 的已移出。
-hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, wmapi.meituan.com, img.meituan.net, p*.meituan.net, s3plus.meituan.net, flowplus.meituan.net, peisongapi.meituan.com
+hostname = portal-portm.meituan.com, apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, wmapi.meituan.com, img.meituan.net, p*.meituan.net, s3plus.meituan.net, flowplus.meituan.net, peisongapi.meituan.com

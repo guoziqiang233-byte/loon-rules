@@ -119,11 +119,21 @@ function mtqxFeed(obj) {
 }
 
 function mtqxMine(obj) {
-  if (!mtqxIsObj(obj) || !Array.isArray(obj.children)) return false;
-  const kept = obj.children.filter(c => !(mtqxIsObj(c) && mtqxMineHide.indexOf(c.name) >= 0));
-  if (kept.length === obj.children.length) return false;
-  obj.children = kept;
-  return true;
+  let changed = false;
+  const walk = (node) => {
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (!mtqxIsObj(node)) return;
+    for (const k of Object.keys(node)) {
+      const v = node[k];
+      if (Array.isArray(v) && /^(?:children|modules|list)$/i.test(k)) {
+        const kept = v.filter(c => !(mtqxIsObj(c) && /cross_recommend|mine.*recommend|recommend.*mine|猜你喜欢|为你推荐/i.test(String(c.name || c.title || ""))));
+        if (kept.length !== v.length) { node[k] = kept; changed = true; }
+      }
+      walk(node[k]);
+    }
+  };
+  walk(obj);
+  return changed;
 }
 
 function mtqxDefaultWord(obj) {
@@ -410,6 +420,7 @@ function mtqxAssistantHome(obj, A) {
     else if (/\/assistant\/homepage/.test(mtqxUrl)) changed = mtqxAssistantHome(obj, A);
     else if (/\/mop\/entry\/shoppingCartEntry/.test(mtqxUrl)) changed = mtqxClearArea(obj, "topBannerArea");
     else if (/\/entryModule\/startupPicture/.test(mtqxUrl)) changed = mtqxClearArea(obj, "startupPicArea");
+    else { changed = mtqxCleanTabsDeep(obj, A); if (mtqxMine(obj)) changed = true; if (mtqxDropAdsDeep(obj)) changed = true; }
   } catch (e) {
     changed = false;
   }
