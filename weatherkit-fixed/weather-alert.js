@@ -1,7 +1,7 @@
 // Weather alert push for Loon: polls QWeather severe-weather page, notifies on new alerts.
 const args = (typeof $argument === "object" && $argument) ? $argument : {};
-const locationId = String(args.LocationId || "101020600");
-const citySlug = String(args.CitySlug || "pudong");
+const locationId = String(args.LocationId || args["Alert.LocationId"] || "101020600");
+const citySlug = String(args.CitySlug || args["Alert.CitySlug"] || "pudong");
 const pageUrl = `https://www.qweather.com/severe-weather/${citySlug}-${locationId}.html`;
 const storeKey = "weatherkit-fixed.alerts." + locationId;
 
