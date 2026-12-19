@@ -1,5 +1,5 @@
 #!name =  iRingo: 🌤 WeatherKit Fixed
-#!desc = iOS 18 & macOS 15 & watchOS 11\n1.解锁全部天气功能\n2.修改空气质量数据\n3.修改下一小时降水数据\n4.修改天气数据\n5.修改天气预警数据\n6.每15分钟检查灾害预警并推送通知
+#!desc = iOS 18 & macOS 15 & watchOS 11\n1.解锁全部天气功能\n2.修改空气质量数据\n3.修改下一小时降水数据\n4.修改天气数据\n5.修改天气预警数据\n6.每5分钟按天气App的定位点和设定点检查灾害预警并推送通知
 #!openUrl = http://boxjs.com/#/app/iRingo.WeatherKit
 #!author = VirgilClyne[https://github.com/VirgilClyne],WordlessEcho[https://github.com/WordlessEcho],001[https://github.com/001ProMax],hhh2210[https://github.com/hhh2210]
 #!homepage = https://NSRingo.github.io/guide/Weather/weather-kit
@@ -7,7 +7,7 @@
 #!tag =  iRingo
 #!system = iOS,iPadOS,macOS,watchOS
 #!date = 2026-12-06 02:08:32
-#!version = 4.0.0-beta5-fix3
+#!version = 4.0.0-beta5-fix4
 #!system_version = 18
 
 [Argument]
@@ -40,7 +40,7 @@ http-request ^https?:\/\/weatherkit\.apple\.com\/api\/v1\/weatherAlerts\?[^#]*&i
 http-response ^https?:\/\/weatherkit\.apple\.com\/api\/v2\/weather\/ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/weatherkit-fixed/response.bundle.js, tag=🌤 WeatherKit.api.v2.weather.response, argument=[{DataSets},{Weather.Provider},{WeatherAlerts.Provider},{NextHour.Provider},{AirQuality.Current.Pollutants.Provider},{AirQuality.Calculate.Algorithm},{API.ColorfulClouds.Token},{API.QWeather.Host},{API.QWeather.Token},{API.WAQI.Token},{Storage},{LogLevel}]
 http-response ^https?:\/\/weatherkit\.apple\.com\/api\/v3\/weather\/ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/weatherkit-fixed/response.bundle.js, tag=🌤 WeatherKit.api.v3.weather.response, argument=[{DataSets},{Weather.Provider},{WeatherAlerts.Provider},{NextHour.Provider},{AirQuality.Current.Pollutants.Provider},{AirQuality.Calculate.Algorithm},{API.ColorfulClouds.Token},{API.QWeather.Host},{API.QWeather.Token},{API.WAQI.Token},{Storage},{LogLevel}]
 
-cron "*/15 * * * *" script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/weatherkit-fixed/weather-alert.js, tag=🌤 天气预警推送, argument=[{Alert.LocationId},{Alert.CitySlug}], timeout=20
+cron "*/5 * * * *" script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/weatherkit-fixed/weather-alert.js, tag=🌤 天气预警推送, argument=[{Alert.LocationId},{Alert.CitySlug}], timeout=20
 
 [MITM]
 hostname = weatherkit.apple.com
