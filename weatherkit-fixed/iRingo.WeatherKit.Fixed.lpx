@@ -1,5 +1,5 @@
 #!name =  iRingo: 🌤 WeatherKit Fixed
-#!desc = iOS 18 & macOS 15 & watchOS 11\n1.解锁全部天气功能\n2.修改空气质量数据\n3.修改下一小时降水数据\n4.修改天气数据\n5.修改天气预警数据\n6.按天气App的定位点和设定点检查灾害预警并推送通知，间隔可在参数中选择
+#!desc = iOS 18 & macOS 15 & watchOS 11\n1.解锁全部天气功能\n2.修改空气质量数据\n3.修改下一小时降水数据\n4.修改天气数据\n5.修改天气预警数据
 #!openUrl = http://boxjs.com/#/app/iRingo.WeatherKit
 #!author = VirgilClyne[https://github.com/VirgilClyne],WordlessEcho[https://github.com/WordlessEcho],001[https://github.com/001ProMax],hhh2210[https://github.com/hhh2210]
 #!homepage = https://NSRingo.github.io/guide/Weather/weather-kit
@@ -7,7 +7,7 @@
 #!tag =  iRingo
 #!system = iOS,iPadOS,macOS,watchOS
 #!date = 2026-12-06 02:08:32
-#!version = 4.0.0-beta5-fix5
+#!version = 4.0.0-beta5-fix6
 #!system_version = 18
 
 [Argument]
@@ -22,9 +22,6 @@ API.QWeather.Host = input,"devapi.qweather.com",tag=[API] 和风天气主机,des
 API.QWeather.Token = input,"",tag=[API] 和风天气令牌,desc=和风天气 API 令牌
 API.WAQI.Token = input,"",tag=[API] WAQI 令牌,desc=WAQI API 令牌，填写此字段将自动使用WAQI高级API
 Storage = select,"Argument","PersistentStore","database",tag=[储存] 配置类型,desc=仅可通过 $argument 设置。默认使用 Argument，配置优先级为 database -> PersistentStore (BoxJs) -> $argument；选择 PersistentStore 时为 database -> $argument -> PersistentStore (BoxJs)。
-Alert.Enabled = switch,true,tag=[预警推送] 启用,desc=是否启用灾害预警推送，地点跟随天气App的定位点和设定点
-Alert.Interval = select,"5","1","3","5","10","15","30",tag=[预警推送] 检查间隔(分钟),desc=每隔多少分钟检查一次灾害预警
-Alert.NotifyOnClear = switch,false,tag=[预警推送] 解除时通知,desc=预警解除时也推送一条通知
 LogLevel = select,"WARN","OFF","ERROR","INFO","DEBUG","ALL",tag=[调试] 日志等级,desc=选择脚本日志的输出等级，低于所选等级的日志将全部输出。
 
 [Rule]
@@ -40,8 +37,6 @@ http-request ^https?:\/\/weatherkit\.apple\.com\/api\/v1\/weatherAlerts\?[^#]*&i
 http-request ^https?:\/\/weatherkit\.apple\.com\/api\/v1\/weatherAlerts\?[^#]*&ids=-?[0-9]+(?:\.[0-9]+)?,-?[0-9]+(?:\.[0-9]+)?(?:&|$) script-path=https://github.com/NSRingo/WeatherKit/releases/download/v4.0.0-beta5/request.bundle.js, tag=🌤 WeatherKit.api.v1.weatherAlerts.api.request, argument=[{DataSets},{Weather.Provider},{WeatherAlerts.Provider},{NextHour.Provider},{AirQuality.Current.Pollutants.Provider},{AirQuality.Calculate.Algorithm},{API.ColorfulClouds.Token},{API.QWeather.Host},{API.QWeather.Token},{API.WAQI.Token},{Storage},{LogLevel}]
 http-response ^https?:\/\/weatherkit\.apple\.com\/api\/v2\/weather\/ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/weatherkit-fixed/response.bundle.js, tag=🌤 WeatherKit.api.v2.weather.response, argument=[{DataSets},{Weather.Provider},{WeatherAlerts.Provider},{NextHour.Provider},{AirQuality.Current.Pollutants.Provider},{AirQuality.Calculate.Algorithm},{API.ColorfulClouds.Token},{API.QWeather.Host},{API.QWeather.Token},{API.WAQI.Token},{Storage},{LogLevel}]
 http-response ^https?:\/\/weatherkit\.apple\.com\/api\/v3\/weather\/ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/weatherkit-fixed/response.bundle.js, tag=🌤 WeatherKit.api.v3.weather.response, argument=[{DataSets},{Weather.Provider},{WeatherAlerts.Provider},{NextHour.Provider},{AirQuality.Current.Pollutants.Provider},{AirQuality.Calculate.Algorithm},{API.ColorfulClouds.Token},{API.QWeather.Host},{API.QWeather.Token},{API.WAQI.Token},{Storage},{LogLevel}]
-
-cron "*/1 * * * *" script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/weatherkit-fixed/weather-alert.js, tag=🌤 天气预警推送, argument=[{Alert.Enabled},{Alert.Interval},{Alert.NotifyOnClear}], timeout=20
 
 [MITM]
 hostname = weatherkit.apple.com
