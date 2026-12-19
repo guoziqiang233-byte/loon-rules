@@ -51,6 +51,10 @@ hide_tabs = switch,true,tag=隐藏底栏视频与小团AI,desc=去掉底栏「�
 hide_ai = switch,true,tag=移除AI角标,desc=清空助手配置里的 AI 技能 / 角标
 
 [Rule]
+# ── 对话放行：骑手/商家 IM ──
+DOMAIN,pubmsg.meituan.com,DIRECT
+DOMAIN,mtmessage.meituan.com,DIRECT
+DOMAIN-SUFFIX,pubmsg.meituan.com,DIRECT
 # ── 奶思：广告 / 埋点域名 ──
 DOMAIN-SUFFIX,meituan.xn,REJECT
 DOMAIN-SUFFIX,meituan.yoga,REJECT
