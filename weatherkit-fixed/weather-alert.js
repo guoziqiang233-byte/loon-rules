@@ -4,7 +4,9 @@
 // saved places) into persistent storage. This cron script checks alerts for
 // each of those locations and notifies on new ones.
 const args = (typeof $argument === "object" && $argument) ? $argument : {};
-const fallbackId = String(args.LocationId || args["Alert.LocationId"] || "101020600");
+const enabled = args["Alert.Enabled"] !== false && args["Alert.Enabled"] !== "false";
+const intervalMin = Math.max(1, parseInt(args["Alert.Interval"] || "5", 10) || 5);
+const notifyOnClear = args["Alert.NotifyOnClear"] === true || args["Alert.NotifyOnClear"] === "true";
 const LOC_KEY = "weatherkit-fixed.locations";
 const CITY_CACHE_KEY = "weatherkit-fixed.cityCache";
 const GRID_URL = "https://raw.githubusercontent.com/NSRingo/QWeather-Location-Grid/refs/heads/main/data/qweather-china-city-list-grid.json";
@@ -70,6 +72,10 @@ function checkCity(city, done) {
       alerts
         .filter(a => !seen.includes(a.title + "|" + a.text.slice(0, 80)))
         .forEach(a => $notification.post("🌤 天气预警 · " + city.name, a.title, a.text, { openUrl: pageUrl }));
+      if (notifyOnClear && alerts.length === 0 && seen.length > 0) {
+        $notification.post("🌤 天气预警 · " + city.name, "预警已解除", city.name + "当前无生效中的灾害预警", { openUrl: pageUrl });
+        seen = [];
+      }
       const merged = alerts.map(a => a.title + "|" + a.text.slice(0, 80)).concat(seen).slice(0, 50);
       $persistentStore.write(JSON.stringify([...new Set(merged)]), storeKey);
       console.log(`WeatherAlert ${city.name}(${city.id}): ${alerts.length} active`);
@@ -91,9 +97,16 @@ let locations = [];
 try { locations = JSON.parse($persistentStore.read(LOC_KEY) || "[]"); } catch (e) { locations = []; }
 locations = locations.filter(p => p && Date.now() - p.ts < 7 * 24 * 3600 * 1000);
 
-if (!locations.length) {
-  run([{ id: fallbackId, name: "浦东新区" }]);
+if (!enabled) {
+  console.log("WeatherAlert: disabled");
+  $done();
+} else if (Date.now() - (parseInt($persistentStore.read("weatherkit-fixed.alerts.lastRun") || "0", 10) || 0) < intervalMin * 60000 - 5000) {
+  $done(); // not due yet (cron ticks every minute, interval is user-selected)
+} else if (!locations.length) {
+  console.log("WeatherAlert: no Weather app locations recorded yet");
+  $done();
 } else {
+  $persistentStore.write(String(Date.now()), "weatherkit-fixed.alerts.lastRun");
   let cache = {};
   try { cache = JSON.parse($persistentStore.read(CITY_CACHE_KEY) || "{}"); } catch (e) { cache = {}; }
   const missing = locations.filter(p => !(p.id in cache));
@@ -111,9 +124,7 @@ if (!locations.length) {
           $persistentStore.write(JSON.stringify(cache), CITY_CACHE_KEY);
         } catch (e) { console.log("WeatherAlert grid parse failed: " + e); }
       }
-      run(locations.map(p => cache[p.id]).filter(Boolean).length
-        ? locations.map(p => cache[p.id])
-        : [{ id: fallbackId, name: "浦东新区" }]);
+      run(locations.map(p => cache[p.id]));
     });
   }
 }
