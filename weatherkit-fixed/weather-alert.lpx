@@ -1,0 +1,12 @@
+#!name = 🌤 天气预警推送
+#!desc = 每15分钟检查一次和风天气灾害预警，有新预警时通过 Loon 推送通知，同一条预警不重复推送。默认地区为浦东新区。
+#!author = Alun
+#!homepage = https://github.com/guoziqiang233-byte/loon-rules/tree/main/weatherkit-fixed
+#!icon = https://raw.githubusercontent.com/NSRingo/WeatherKit/main/assets/icon.png
+
+[Argument]
+LocationId = input,"101020600",tag=[地区ID],desc=和风天气地区ID，默认101020600（浦东新区）
+CitySlug = input,"pudong",tag=[地区拼音],desc=和风天气地区拼音，默认pudong（浦东新区）
+
+[Script]
+cron "*/15 * * * *" script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/weatherkit-fixed/weather-alert.js, tag=🌤 天气预警推送, argument=[{LocationId},{CitySlug}], timeout=20
