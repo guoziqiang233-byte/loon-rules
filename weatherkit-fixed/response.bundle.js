@@ -1,4 +1,4 @@
-/* WeatherKit Fixed fix7: cache ColorfulClouds GET responses (50s) to speed up refresh */
+/* WeatherKit Fixed fix8: cache ColorfulClouds GET responses (50s) to speed up refresh */
 try {
   if (typeof $httpClient !== "undefined" && typeof $persistentStore !== "undefined" && !$httpClient.__wkCacheWrapped) {
     var __wkOrigGet = $httpClient.get.bind($httpClient);
@@ -7,7 +7,7 @@ try {
         var url = typeof opts === "string" ? opts : (opts && opts.url) || "";
         var isBinary = opts && (opts["binary-mode"] || opts.binaryMode);
         if (!isBinary && url.indexOf("api.caiyunapp.com") !== -1) {
-          var key = "weatherkit-fixed.cache." + url.replace(/([?&])begin=\d+/g, "$1begin=X");
+          var key = "weatherkit-fixed.cache." + url.replace(/([?&])begin=\d+/g, "$1begin=X").replace(/(\d+\.\d+),(\d+\.\d+)\//, function(m,a,b){return (Math.round(a*100)/100)+","+(Math.round(b*100)/100)+"/";});
           var cached = null;
           try { cached = JSON.parse($persistentStore.read(key) || "null"); } catch (e) { cached = null; }
           if (cached && cached.body && Date.now() - cached.ts < 50000) {
