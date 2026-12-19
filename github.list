@@ -1,0 +1,31 @@
+# GitHub — Loon rule subscription
+# Policy group "AI" below must match your existing group name.
+# Sources: ACL4SSR Github.list, snapei/clash-pro-rules github.txt, blackmatrix7 ios_rule_script GitHub, GitHub hosts references.
+
+# Main site, API, Pages, web editor, enterprise app
+DOMAIN-SUFFIX,github.com
+DOMAIN-SUFFIX,github.io
+DOMAIN-SUFFIX,github.dev
+DOMAIN-SUFFIX,githubapp.com
+DOMAIN-SUFFIX,githubstatus.com
+DOMAIN-SUFFIX,github.community
+DOMAIN-SUFFIX,githubnext.com
+DOMAIN-SUFFIX,githubuniverse.com
+DOMAIN-SUFFIX,githubhackathon.com
+
+# Static UI assets
+DOMAIN-SUFFIX,githubassets.com
+
+# Raw files, avatars, release artifacts, codeload/objects user content
+DOMAIN-SUFFIX,githubusercontent.com
+
+# Official short link
+DOMAIN-SUFFIX,git.io
+
+# Container registry (ghcr.io) and Copilot
+DOMAIN-SUFFIX,ghcr.io
+DOMAIN-SUFFIX,githubcopilot.com
+
+# GitHub frontend / CDN edge
+DOMAIN-SUFFIX,github.global.ssl.fastly.net
+DOMAIN-SUFFIX,github.map.fastly.net
