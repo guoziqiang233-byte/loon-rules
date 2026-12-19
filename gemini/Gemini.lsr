@@ -20,3 +20,5 @@ DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
 DOMAIN-SUFFIX,apis.google.com
 DOMAIN-KEYWORD,generativelanguage
 DOMAIN-KEYWORD,alkalimakersuite
+DOMAIN-KEYWORD,colab
+DOMAIN-KEYWORD,developerprofiles
