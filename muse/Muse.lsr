@@ -1,0 +1,8 @@
+# NAME: Muse
+# DESC: Muse 分流规则（按 2026-12-20 日志实际域名）
+# UPDATED: 2026-12-20
+
+DOMAIN-SUFFIX,muse.ai
+DOMAIN-SUFFIX,meta.ai
+DOMAIN-SUFFIX,metaaivm.com
+DOMAIN,graph.facebook.com
