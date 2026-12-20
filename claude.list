@@ -50,6 +50,27 @@ DOMAIN,browser-intake-us5-datadoghq.com
 DOMAIN,o1158394.ingest.us.sentry.io
 # 页面/Artifacts 加载的公共 CDN（通用 CDN，其它站点也会用）/ shared CDN seen loading with Claude
 DOMAIN,cdn.jsdelivr.net
-# 语音/WebRTC 的 STUN+TURN 地址（日志中 3478+443、仅 Claude 时段出现，Google Cloud 段，
-# 地址可能轮换，失效删掉即可）/ voice/WebRTC STUN+TURN IP from log, may rotate
-IP-CIDR,34.186.249.240/32,no-resolve
+# 语音通话 / Voice mode: ElevenLabs TTS + Deepgram STT + LiveKit TURN.
+# 日志实测 2026-12-20 21:16-21:17 (iPhone): 通话只出现裸 IP 34.186.249.240
+# 的 UDP 3478 + TCP 443、每约 16 秒重试，App 不经本地 DNS 解析 TURN 域名，
+# 所以域名规则 alone 不够，必须有下面的 IP 段。TURN 主机在 GCP us-east5
+# 34.186.224.0/19 内轮换，整段路由（同 IP 亦见于 gabrielkoo/
+# tailscale-config-for-ai-services 2026-12-19 的观测）。
+# Voice media is WebRTC/TURN over UDP 3478 via ElevenLabs' self-hosted
+# LiveKit on GCP us-east5; TURN hosts ip-<a-b-c-d>.host.rtc.elevenlabs.io
+# rotate inside 34.186.224.0/19, so route the whole /19, not one /32.
+DOMAIN,api.elevenlabs.io
+DOMAIN,api.deepgram.com
+DOMAIN-SUFFIX,host.rtc.elevenlabs.io
+DOMAIN,turn.rtc.elevenlabs.io
+DOMAIN,livekit.rtc.elevenlabs.io
+IP-CIDR,34.186.224.0/19,no-resolve
+
+# 其它实测/公开清单补入 / more from live log + public Claude rule sets
+# (gabrielkoo/tailscale-config-for-ai-services, xiaolai/anthropic-claude-surge-rules-set)
+DOMAIN-SUFFIX,claude.app
+DOMAIN,public.api.prod.gcp.sift.com
+DOMAIN,e3913.cd.akamaiedge.net
+DOMAIN-SUFFIX,modelcontextprotocol.io
+DOMAIN,cdn.growthbook.io
+DOMAIN,cdn.usefathom.com
