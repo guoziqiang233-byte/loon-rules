@@ -9,8 +9,8 @@
   if (!m) return page("<h1>天气预警</h1><p>无法定位预警地区。</p>");
   const lat = m[1], lon = m[2];
   const token = "Y2FpeXVuX25vdGlmeQ==";
-  const api = "https://singer.caiyunhub.com/v3/cap_alert/location?token=" + token + "&longitude=" + lon + "&latitude=" + lat;
-  $httpClient.get(api, (err, resp, data) => {
+  const api = "https://singer.caiyunhub.com/v3/cap_alert/location?token=" + token + "&longitude=" + lon + "&latitude=" + lat + "&language=zh-hans";
+  $httpClient.get({url: api, headers: {Referer: "https://caiyunapp.com/"}}, (err, resp, data) => {
     let alerts = [];
     try { const j = JSON.parse(data); alerts = (j.result && j.result.alert && j.result.alert.content) || j.data || j.alerts || j.content || (Array.isArray(j) ? j : []); if (!Array.isArray(alerts)) alerts = [alerts]; } catch (e) {}
     if (!alerts.length) return page("<h1>天气预警</h1><p>当前地区暂无生效预警，或预警已解除。</p>");
