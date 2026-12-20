@@ -51,6 +51,12 @@ hide_tabs = switch,true,tag=隐藏底栏视频与小团AI,desc=去掉底栏「�
 hide_ai = switch,true,tag=移除AI角标,desc=清空助手配置里的 AI 技能 / 角标
 
 [Rule]
+# 推荐信息流断供（2026-12-21 Qi 要求我的页/购物车不再出现推荐）：
+# feedguess 在全部日志中仅 recommend/lycoris 场景、无核心业务，整域拒绝；
+# HTTPDNS 全通道拒绝，防 App 拿 feedguess 裸 IP 绕过域名规则（阿里/百度 HTTPDNS 通道日志中实测存在）。
+DOMAIN,feedguess.meituan.com,REJECT
+DOMAIN,resolvers-cn.httpdns.aliyuncs.com,REJECT
+DOMAIN,httpdns.baidubce.com,REJECT
 # ── 对话放行：骑手/商家 IM ──
 DOMAIN,pubmsg.meituan.com,DIRECT
 DOMAIN,mtmessage.meituan.com,DIRECT
@@ -75,12 +81,12 @@ DOMAIN,shark-ps.meituan.com,REJECT
 DOMAIN,shark-wm.sankuai.com,REJECT
 DOMAIN,shark.dianping.com,REJECT
 DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
-#DOMAIN,httpdnsmultiapi.meituan.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
-#DOMAIN,httpdnsmultiapivip.meituan.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
-#DOMAIN,httpdns.meituan.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
-#DOMAIN,httpdnsvip.meituan.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
-#DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
-#DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
+DOMAIN,httpdns.meituan.com,REJECT
+DOMAIN,httpdnsvip.meituan.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
 
 # ── ZenmoFeiShi：HTTPDNS / 裸 IP 入口（原样并入，no-resolve 避免触发 DNS）──
 #IP-CIDR,202.90.108.13/32,REJECT,no-resolve
