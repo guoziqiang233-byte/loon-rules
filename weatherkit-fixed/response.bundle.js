@@ -11,9 +11,9 @@
       var __wkInChina = __wkLat >= 17.5 && __wkLat <= 54 && __wkLon >= 73 && __wkLon <= 135.5
         && !(__wkLon > 124.5 && __wkLat < 41)
         && !(__wkLat < 22.5 && __wkLon < 107.5);
-      if (!__wkInChina) { $done({}); throw new Error("foreign passthrough"); }
+      if (!__wkInChina) { $done({}); globalThis.$done=function(){}; globalThis.__wkForeign=1; }
     }
-  } catch (e) { if (e && e.message === "foreign passthrough") throw e; }
+  } catch (e) {}
 /* WeatherKit Fixed fix8: cache ColorfulClouds GET responses (50s) to speed up refresh */
 try {
   if (typeof $httpClient !== "undefined" && typeof $persistentStore !== "undefined" && !$httpClient.__wkCacheWrapped) {
