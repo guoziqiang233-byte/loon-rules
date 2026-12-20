@@ -1,5 +1,8 @@
-// 美团去广告 · 上游回归版 v1（2026-12-20 会议结论）：脚本逻辑与 ZenmoFeiShi/Qx MT.js 一致，
-// 仅在 indexTab/我的页/feed 三处加诊断日志行（不改数据），用于确认设备实际运行版本。
+// 美团去广告 · 四处净化版 v3（2026-12-20）：以 ZenmoFeiShi/Qx MT.js 上游逻辑为底，
+// 目标只保四处无广告：开屏（startupPicture + 外卖 wmapi loadInfo/openscreen/startpicture 回空）、
+// 信息流（lycoris 购物车/我的页场景清空 + 首页 upperBanner/superbanner 模块清空）、
+// 我的页（mine_cross_recommend 删除）、购物车（topBannerArea 清空）。
+// 底栏小团保留上游删除逻辑但不保证（App 可能走裸 IP 通道，脚本匹配不到）。
 const mtqxUrl = (typeof $request !== "undefined" && $request && $request.url) || "";
 const mtqxHideTabs = ["video", "xiaotuan"];
 const mtqxKeepTabs = ["homepage", "mine"];
@@ -15,7 +18,7 @@ function mtqxTab(obj) {
   const res = obj && obj.data && obj.data.resource;
   if (!mtqxIsObj(res) || !Array.isArray(res.tabArea)) return false;
   const names = res.tabArea.map(t => (mtqxIsObj(t) ? t.tabName : ""));
-  try { console.log("[Meituan] regression-v1 indexTab tabs: " + names.join(",")); } catch (e) {}
+  try { console.log("[Meituan] ads-v3 indexTab tabs: " + names.join(",")); } catch (e) {}
   if (!mtqxKeepTabs.every(n => names.indexOf(n) >= 0)) return false;
   const kept = res.tabArea.filter(t => !(mtqxIsObj(t) && mtqxHideTabs.indexOf(t.tabName) >= 0));
   if (kept.length === res.tabArea.length) return false;
@@ -25,7 +28,7 @@ function mtqxTab(obj) {
 
 function mtqxFeed(obj) {
   const m = mtqxUrl.match(/\/lycoris\/scene\/([A-Za-z0-9_]+)/);
-  try { console.log("[Meituan] regression-v1 lycoris scene: " + (m ? m[1] : "(none)")); } catch (e) {}
+  try { console.log("[Meituan] ads-v3 lycoris scene: " + (m ? m[1] : "(none)")); } catch (e) {}
   if (!m || mtqxFeedScenes.indexOf(m[1]) < 0) return false;
   if (!mtqxIsObj(obj) || !Array.isArray(obj.data)) return false;
   obj.data = [];
@@ -36,7 +39,7 @@ function mtqxFeed(obj) {
 }
 
 function mtqxMine(obj) {
-  try { console.log("[Meituan] regression-v1 usercenter children: " + (mtqxIsObj(obj) && Array.isArray(obj.children) ? obj.children.map(c => (mtqxIsObj(c) ? (c.name || "?") : "?")).join(",") : "(no children array)")); } catch (e) {}
+  try { console.log("[Meituan] ads-v3 usercenter children: " + (mtqxIsObj(obj) && Array.isArray(obj.children) ? obj.children.map(c => (mtqxIsObj(c) ? (c.name || "?") : "?")).join(",") : "(no children array)")); } catch (e) {}
   if (!mtqxIsObj(obj) || !Array.isArray(obj.children)) return false;
   const kept = obj.children.filter(c => !(mtqxIsObj(c) && mtqxMineHide.indexOf(c.name) >= 0));
   if (kept.length === obj.children.length) return false;
@@ -114,8 +117,40 @@ function mtqxClearArea(root, key) {
   return changed;
 }
 
+function mtqxHomepage(obj) {
+  // 首页模块：只清空名字明确的广告 banner/促销模块数据，保留分类等业务模块。
+  const mods = obj && obj.data && obj.data.modules;
+  if (!Array.isArray(mods)) return false;
+  const adModules = ["upperBanner", "superbanner", "indexSimplifiedPromotion"];
+  let changed = false;
+  mods.forEach(m => {
+    if (!mtqxIsObj(m) || adModules.indexOf(m.name) < 0) return;
+    if (mtqxIsObj(m.proxyData) && Array.isArray(m.proxyData.data) && m.proxyData.data.length) {
+      m.proxyData.data = [];
+      changed = true;
+    }
+    if (Array.isArray(m.data) && m.data.length) {
+      m.data = [];
+      changed = true;
+    }
+  });
+  try { console.log("[Meituan] ads-v3 homepage modules: " + mods.map(m => (mtqxIsObj(m) ? (m.name || "?") : "?")).join(",") + " cleaned=" + changed); } catch (e) {}
+  return changed;
+}
+
 (function () {
-  const body = typeof $response !== "undefined" && $response ? $response.body : "";
+  // 请求阶段：外卖开屏/启动推荐配置本地回空 JSON（成功空响应，避免拒绝触发旧缓存回退）。
+  if (typeof $response === "undefined" || !$response) {
+    if (/wmapi\.meituan\.com\/api\/v\d+\/(loadInfo|openscreen|startpicture)/.test(mtqxUrl) ||
+        /apimobile\.meituan\.com\/group\/v4\/recommend\/home\/startPageChannel/.test(mtqxUrl)) {
+      try { console.log("[Meituan] ads-v3 splash config emptied: " + mtqxUrl.split("?")[0]); } catch (e) {}
+      $done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: "{}" } });
+      return;
+    }
+    $done({});
+    return;
+  }
+  const body = $response.body;
   if (typeof body !== "string" || !body) {
     $done({});
     return;
@@ -137,6 +172,7 @@ function mtqxClearArea(root, key) {
     else if (/\/assistant\/getAppClientHornConfig/.test(mtqxUrl)) changed = mtqxAiSkill(obj);
     else if (/\/mop\/entry\/shoppingCartEntry/.test(mtqxUrl)) changed = mtqxClearArea(obj, "topBannerArea");
     else if (/\/entryModule\/startupPicture/.test(mtqxUrl)) changed = mtqxClearArea(obj, "startupPicArea");
+    else if (/\/aggroup\/homepage\/display/.test(mtqxUrl)) changed = mtqxHomepage(obj);
   } catch (e) {
     changed = false;
   }

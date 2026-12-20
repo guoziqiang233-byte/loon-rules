@@ -1,5 +1,5 @@
-#!name = 美团去广告 · 上游回归版
-#!desc = 合并 ZenmoFeiShi、奶思、Release_wei、Blackmatrix7 上游并去重；去广告与精简项固定开启，适配 12.70.403 实机接口（促销坑位 / CPM 广告 / 广告联盟图）；仅保留 2 个 Loon 图形开关（隐藏底栏视频与小团AI、移除 AI 角标）。脚本自托管，地址固定。
+#!name = 美团去广告 · 四处净化版
+#!desc = 保四处无广告：开屏（主站开屏图+外卖开屏配置）、信息流（购物车/我的页场景+首页banner）、我的页推荐、购物车横幅。底栏小团保留上游删除逻辑但不保证。
 #!openUrl = https://apps.apple.com/app/id423084029
 #!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/meituan.png
 #!author = ZenmoFeiShi / 奶思 / Release_wei / Blackmatrix7（合并去重 by Guo）
@@ -71,6 +71,9 @@ DOMAIN,shark-dp.meituan.com,REJECT
 DOMAIN,shark-ps.meituan.com,REJECT
 DOMAIN,shark-wm.sankuai.com,REJECT
 DOMAIN,shark.dianping.com,REJECT
+DOMAIN,shark-wm.meituan.com,REJECT
+# 开屏广告 SDK（快手广告联盟，2026-12-20 HAR 中出现 7 次）
+DOMAIN,open.kuaishouzt.com,REJECT
 DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
 # 2026-12-20 按 Qi 要求恢复 HTTPDNS 拦截实测：逼 App 走系统 DNS 域名通道，
 # 使 indexTab/我的页接口能被 MITM 脚本清理；pubmsg/mtmessage 直连放行保留在上方。
@@ -121,7 +124,7 @@ IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
 
 
 [Script]
-# 上游回归版 v1：仅保留上游 8 个 http-response 接口，无 http-request、无开关参数。
+# 四处净化版 v3：上游 8 个 http-response 接口 + 首页 banner 清理 + 外卖开屏配置请求回空。无开关参数。
 http-response ^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-精简底栏Tab
 http-response ^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(?:gwc_feed1_2265|personalcenter_2154)(?:\?|$) script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-移除信息流广告
 http-response ^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-精简我的页面
@@ -131,6 +134,16 @@ http-response ^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornCo
 http-response ^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-移除购物车横幅
 http-response ^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-移除开屏广告
 
+http-response ^https?:\/\/apimobile\.meituan\.com\/aggroup\/homepage\/display script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-移除首页Banner广告
+http-request ^https?:\/\/wmapi\.meituan\.com\/api\/v\d+\/(?:loadInfo|openscreen|startpicture)(?:\?|$) script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, tag=美团-移除外卖开屏广告
+http-request ^https?:\/\/apimobile\.meituan\.com\/group\/v4\/recommend\/home\/startPageChannel(?:\?|$) script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, tag=美团-移除启动推荐
+
+[Rewrite]
+# 广告素材图（名称明确的广告路径，不碰 p0/p1 商品图共享域名）
+^https?:\/\/(?:s3plus|flowplus)\.meituan\.net\/v\d+\/\w+\/linglong\/\w+\.(?:gif|jpe?g|mp4)(?:\?.*)?$ reject-img
+^https?:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.jpg(?:\?.*)?$ reject-img
+^https?:\/\/img\.meituan\.net\/goodsawardpic\/[a-f0-9]+\.png\.webp(?:\?.*)?$ reject-img
+
 [Mitm]
 # 只保留真正需要 Script / Rewrite 的主机；httpdns 等纯域名 REJECT 的已移出。
-hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, httpdns.meituan.com, httpdnsmultiapi.meituan.com
+hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, wmapi.meituan.com, s3plus.meituan.net, flowplus.meituan.net, img.meituan.net, httpdns.meituan.com, httpdnsmultiapi.meituan.com
