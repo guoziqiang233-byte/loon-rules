@@ -34,3 +34,16 @@ DOMAIN,research.meta.ai
 # From live Loon log 2026-12-20 (Muse app)
 DOMAIN,graph.facebook.com
 
+# From live Loon log 2026-12-20 17:54-21:12 (Muse app, iPhone).
+# These were missing above and only matched DOMAIN-KEYWORD,facebook / fbcdn in
+# the Nano Auto set, i.e. a different egress from the rest of Muse.
+# 日志实测补入：以下在用 Muse 时出现、原清单没有，之前只靠 Nano Auto 的
+# facebook/fbcdn 关键词走通用节点，和 Muse 其它域名出口不一致。
+# 语音实时通话 / voice realtime (WebRTC, port 3478 in log)
+DOMAIN,meta-ai-realtime.facebook.com
+DOMAIN,edge-stun.facebook.com
+# 实时音频通道 / realtime audio channel seen in Muse burst 18:08
+DOMAIN,shortwave.facebook.com
+# 登录/网页视图与静态资源 / login webview + static assets seen with Muse
+DOMAIN,www.facebook.com
+DOMAIN,static.xx.fbcdn.net
