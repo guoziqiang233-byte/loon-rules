@@ -95,6 +95,23 @@ function mtqxIsHideTab(t) {
   const blob = [t.tabName, t.tabId, t.name, t.title, t.moduleName].filter(Boolean).join(" ");
   return /xiaotuan|aixiaotuan|小团|(^|[^a-z])video([^a-z]|$)|视频/i.test(blob);
 }
+// 诊断（2026-12-20）：indexTab 的 tabArea 已删小团但 App 仍恢复时，
+// 打印同一响应里其它仍含 xiaotuan/video 的字段路径，只记路径不记值。
+function mtqxDiagPaths(node, path, out, depth) {
+  if (!node || typeof node !== "object" || depth > 8 || out.length >= 30) return;
+  if (Array.isArray(node)) {
+    node.forEach((v, i) => mtqxDiagPaths(v, path + "[" + i + "]", out, depth + 1));
+    return;
+  }
+  for (const k of Object.keys(node)) {
+    const v = node[k];
+    const p = path ? path + "." + k : k;
+    if (/xiaotuan|aixiaotuan/i.test(k)) out.push(p + " (key)");
+    else if (typeof v === "string" && /xiaotuan|aixiaotuan/i.test(v)) out.push(p + " (string len=" + v.length + ")");
+    else if (v && typeof v === "object") mtqxDiagPaths(v, p, out, depth + 1);
+    if (out.length >= 30) return;
+  }
+}
 function mtqxTab(obj, A) {
   let changed = false;
   const res = obj && obj.data && obj.data.resource;
@@ -102,6 +119,11 @@ function mtqxTab(obj, A) {
     try { console.log("[Meituan] indexTab tabs: " + res.tabArea.map(t => (mtqxIsObj(t) ? (t.tabName || t.title || "?") : "?")).join(",")); } catch (e) {}
     const kept = res.tabArea.filter(t => !mtqxIsHideTab(t));
     if (kept.length !== res.tabArea.length && kept.length) { res.tabArea = kept; changed = true; }
+    try {
+      const out = [];
+      mtqxDiagPaths(obj, "", out, 0);
+      console.log("[Meituan] indexTab after-clean xiaotuan paths: " + (out.length ? out.join(" | ") : "(none)") + " ; resource keys: " + Object.keys(res).join(","));
+    } catch (e) {}
   }
   if (mtqxCleanTabsDeep(obj, A || { hide_tabs: true })) changed = true;
   return changed;
@@ -420,7 +442,16 @@ function mtqxAssistantHome(obj, A) {
     else if (/\/assistant\/homepage/.test(mtqxUrl)) changed = mtqxAssistantHome(obj, A);
     else if (/\/mop\/entry\/shoppingCartEntry/.test(mtqxUrl)) changed = mtqxClearArea(obj, "topBannerArea");
     else if (/\/entryModule\/startupPicture/.test(mtqxUrl)) changed = mtqxClearArea(obj, "startupPicArea");
-    else { changed = mtqxCleanTabsDeep(obj, A); if (mtqxMine(obj)) changed = true; if (mtqxDropAdsDeep(obj)) changed = true; }
+    else {
+      if (/\/(?:abtest\/|horn(?:\?|$))/.test(mtqxUrl)) {
+        try {
+          const out = [];
+          mtqxDiagPaths(obj, "", out, 0);
+          console.log("[Meituan] config xiaotuan paths: " + (out.length ? out.join(" | ") : "(none)"));
+        } catch (e) {}
+      }
+      changed = mtqxCleanTabsDeep(obj, A); if (mtqxMine(obj)) changed = true; if (mtqxDropAdsDeep(obj)) changed = true;
+    }
   } catch (e) {
     changed = false;
   }
