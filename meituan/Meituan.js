@@ -119,6 +119,9 @@ function mtqxTab(obj, A) {
     try { console.log("[Meituan] indexTab tabs: " + res.tabArea.map(t => (mtqxIsObj(t) ? (t.tabName || t.title || "?") : "?")).join(",")); } catch (e) {}
     const kept = res.tabArea.filter(t => !mtqxIsHideTab(t));
     if (kept.length !== res.tabArea.length && kept.length) { res.tabArea = kept; changed = true; }
+    // 守护（2026-12-20 Qi 要求）：tabSwitchArea 是底栏开关区，整块删掉，
+    // 防止 App 凭开关把已删的小团/视频在本地加回。
+    if ("tabSwitchArea" in res) { delete res.tabSwitchArea; changed = true; }
     try {
       const out = [];
       mtqxDiagPaths(obj, "", out, 0);
