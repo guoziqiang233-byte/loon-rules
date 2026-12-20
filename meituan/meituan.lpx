@@ -86,9 +86,10 @@ DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
 DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
 
 # ── ZenmoFeiShi：HTTPDNS / 裸 IP 入口（原样并入，no-resolve 避免触发 DNS）──
-# 2026-12-20 回归v2：恢复上游两条裸 IP 拦截。23:40 日志证实 HTTPDNS 已封但 App 仍经此二 IP 直连拿底栏/我的页配置，脚本 0 次执行；封此二 IP 逼回域名通道。选位置若坏回滚即重新注释此二行。
-IP-CIDR,202.90.108.13/32,REJECT,no-resolve
-IP-CIDR,202.90.110.46/32,REJECT,no-resolve
+# 2026-12-21 v3.1：两条裸 IP 重新放行。23:58 日志证实封此二 IP 虽逼出域名通道、脚本全跑，
+# 但 App 两分钟重试 2300+ 次，购物车与选位置被拖死；可用性优先，放行此二 IP，四处清理保留。
+#IP-CIDR,202.90.108.13/32,REJECT,no-resolve
+#IP-CIDR,202.90.110.46/32,REJECT,no-resolve
 IP-CIDR,202.90.108.69/32,REJECT,no-resolve
 IP-CIDR,202.90.110.45/32,REJECT,no-resolve
 IP-CIDR,202.90.108.68/32,REJECT,no-resolve
