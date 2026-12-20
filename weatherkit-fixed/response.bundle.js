@@ -13,7 +13,7 @@
         && !(__wkLat < 22.5 && __wkLon < 107.5);
       if (!__wkInChina) { $done({}); throw new Error("foreign passthrough"); }
     }
-  } catch (e) {}
+  } catch (e) { if (e && e.message === "foreign passthrough") throw e; }
 /* WeatherKit Fixed fix8: cache ColorfulClouds GET responses (50s) to speed up refresh */
 try {
   if (typeof $httpClient !== "undefined" && typeof $persistentStore !== "undefined" && !$httpClient.__wkCacheWrapped) {
