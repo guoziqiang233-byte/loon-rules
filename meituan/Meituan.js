@@ -39,7 +39,7 @@ function mtqxFeed(obj) {
 }
 
 function mtqxMine(obj) {
-  try { console.log("[Meituan] ads-v3 usercenter children: " + (mtqxIsObj(obj) && Array.isArray(obj.children) ? obj.children.map(c => (mtqxIsObj(c) ? (c.name || "?") : "?")).join(",") : "(no children array)")); } catch (e) {}
+  try { console.log("[Meituan] ads-v3 usercenter children: " + (mtqxIsObj(obj) && Array.isArray(obj.children) ? obj.children.map(c => (mtqxIsObj(c) ? ((c.name || "?") + "{" + Object.keys(c).join("|") + "}") : "?")).join(",") : "(no children array)")); } catch (e) {}
   if (!mtqxIsObj(obj) || !Array.isArray(obj.children)) return false;
   const kept = obj.children.filter(c => !(mtqxIsObj(c) && mtqxMineHide.indexOf(c.name) >= 0));
   if (kept.length === obj.children.length) return false;
@@ -170,7 +170,17 @@ function mtqxHomepage(obj) {
     else if (/\/searchpage\/defaultword/.test(mtqxUrl)) changed = mtqxDefaultWord(obj);
     else if (/\/searchpage\/hotword\/city\/divide\/hotrecommend\//.test(mtqxUrl)) changed = mtqxHotRecommend(obj);
     else if (/\/assistant\/getAppClientHornConfig/.test(mtqxUrl)) changed = mtqxAiSkill(obj);
-    else if (/\/mop\/entry\/shoppingCartEntry/.test(mtqxUrl)) changed = mtqxClearArea(obj, "topBannerArea");
+    else if (/\/mop\/entry\/shoppingCartEntry/.test(mtqxUrl)) {
+      try {
+        const holders = [obj, obj && obj.data];
+        const desc = holders.map(h => {
+          if (!mtqxIsObj(h)) return "(none)";
+          return [h.resourcesMap, h.resource].map(r => mtqxIsObj(r) ? Object.keys(r).map(k => k + ":" + (Array.isArray(r[k]) ? r[k].length : typeof r[k])).join("|") : "(none)").join(";");
+        }).join(" // ");
+        console.log("[Meituan] ads-v3 cart areas: " + desc + " topKeys=" + (mtqxIsObj(obj) ? Object.keys(obj).join("|") : "?"));
+      } catch (e) {}
+      changed = mtqxClearArea(obj, "topBannerArea");
+    }
     else if (/\/entryModule\/startupPicture/.test(mtqxUrl)) changed = mtqxClearArea(obj, "startupPicArea");
     else if (/\/aggroup\/homepage\/display/.test(mtqxUrl)) changed = mtqxHomepage(obj);
   } catch (e) {
