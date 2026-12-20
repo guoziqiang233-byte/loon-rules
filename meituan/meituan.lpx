@@ -48,6 +48,9 @@
 
 
 [Rule]
+# 信息流整域拒绝：feedguess 在 Qi 全部日志中仅有 recommend/lycoris 推荐场景，无核心业务；
+# 我的页与购物车底部同套推荐卡片即由此下发（或其缓存），整域拒绝断供。
+DOMAIN,feedguess.meituan.com,REJECT
 # ── 对话放行：骑手/商家 IM ──
 DOMAIN,pubmsg.meituan.com,DIRECT
 DOMAIN,mtmessage.meituan.com,DIRECT
