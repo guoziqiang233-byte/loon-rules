@@ -22,3 +22,9 @@ DOMAIN-KEYWORD,generativelanguage
 DOMAIN-KEYWORD,alkalimakersuite
 DOMAIN-KEYWORD,colab
 DOMAIN-KEYWORD,developerprofiles
+DOMAIN,signaler-pa.googleapis.com
+DOMAIN,robinfrontend-pa.googleapis.com
+DOMAIN,oauthaccountmanager.googleapis.com
+DOMAIN,accountcapabilities-pa.googleapis.com
+DOMAIN-SUFFIX,clients6.google.com
+DOMAIN,accounts.google.com
