@@ -54,7 +54,7 @@ hide_ai = switch,true,tag=移除AI角标,desc=清空助手配置里的 AI 技能
 # 推荐信息流断供（2026-12-21 Qi 要求我的页/购物车不再出现推荐）：
 # feedguess 在全部日志中仅 recommend/lycoris 场景、无核心业务，整域拒绝；
 # HTTPDNS 全通道拒绝，防 App 拿 feedguess 裸 IP 绕过域名规则（阿里/百度 HTTPDNS 通道日志中实测存在）。
-DOMAIN,feedguess.meituan.com,REJECT
+# feedguess 整域放行（首页推荐保留），仅 [Rewrite] 拒我的页/购物车 lycoris 场景
 DOMAIN,resolvers-cn.httpdns.aliyuncs.com,REJECT
 DOMAIN,httpdns.baidubce.com,REJECT
 # ── 对话放行：骑手/商家 IM ──
@@ -124,6 +124,10 @@ IP-CIDR6,2405:1480:1000:3::1e/128,REJECT,no-resolve
 IP-CIDR6,2405:1480:1000:4::15/128,REJECT,no-resolve
 IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
 
+
+[Rewrite]
+# 我的页/购物车推荐场景断供，首页推荐 /group/v2/recommend/ 不受影响
+^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(gwc_feed1_2265|personalcenter_2154) reject
 
 [Script]
 # ── 请求阶段本地回空（替代 [Rewrite]，去广告固定开启）──
