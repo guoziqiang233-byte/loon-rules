@@ -1,5 +1,5 @@
 #!name = 支付宝小程序去广告
-#!desc = 支付宝内小程序去广告，原生 Loon 插件，导入即可使用。覆盖哈啰、饿了么、高德、菜鸟、淘票票、交行信用卡小程序的开屏/弹窗/悬浮/推荐广告。某些规则需清缓存后生效；支付或小程序异常时先关闭本插件。
+#!desc = 支付宝内小程序去广告，原生 Loon 插件，导入即可使用。覆盖哈啰、饿了么、高德、菜鸟、淘票票、交行信用卡及肯德基、麦当劳、瑞幸咖啡、库迪咖啡、Manner、茶颜悦色、蜜雪冰城、一点点、西贝、罗森、良品铺子、来伊份、京东、盒马、沃尔玛、永辉、大润发、多点、12306、顺丰速运、中通快递、圆通速递、申通快递、中国邮政EMS、货拉拉、达达、滴滴出行、嘀嗒出行、T3出行、曹操出行、首汽约车、享道出行、神州租车、ETC、特来电、中国电信、华住会、南方航空、携程、人保、易捷加油、怪兽充电、街电、百度网盘、故宫博物院、优酷、有赞商家、企迈餐饮、哗啦啦餐饮、二维火餐饮、汇付天下、商场通用、奥乐齐、闪送、丰巢、猫眼、收钱吧、小程序平台、小兔充充等小程序的开屏/弹窗/悬浮/推荐广告。某些规则需清缓存后生效；支付或小程序异常时先关闭本插件。
 #!author = 阿伦
 #!homepage = https://github.com/guoziqiang233-byte/loon-rules/tree/main/alipay-mini
 #!icon = https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/Filter/AdBlock.png
@@ -17,6 +17,29 @@ DOMAIN,abapi.hellobike.com,REJECT
 DOMAIN,apmgw.hellobike.com,REJECT
 DOMAIN,cdn.hellobike.com,REJECT
 DOMAIN,ip.hellobike.com,REJECT
+
+# 奥乐齐统计
+DOMAIN,tracker-prd.aldi.com.cn,REJECT
+# 闪送广告
+DOMAIN,ads.ishansong.com,REJECT
+# 丰巢广告
+DOMAIN,dsp.fcbox.com,REJECT
+# 猫眼广告
+DOMAIN,ad.maoyan.com,REJECT
+# 收钱吧广告
+DOMAIN,ads-shopping.shouqianba.com,REJECT
+# 小程序广告平台
+DOMAIN,ad-api.4pyun.com,REJECT
+# 小程序广告平台
+DOMAIN,ad-files.4pyun.com,REJECT
+# 永辉上报
+DOMAIN,sauron-report.yonghuivip.com,REJECT
+# 电信大数据
+DOMAIN,bigdata-behaviordata.189.cn,REJECT
+# 小兔充充广告
+DOMAIN,ad.xiaotucc.com,REJECT
+# 优酷统计
+DOMAIN,et.ykccn.com,REJECT
 
 [Rewrite]
 # 哈啰：首页弹窗/推荐/快捷入口/底栏聚合/新人福利/勋章活动/广告位
@@ -54,10 +77,188 @@ DOMAIN,ip.hellobike.com,REJECT
 # 通用广告图
 ^https?:\/\/mdn\.alicdn\.com\/imgextra\/i1\/.*-tps-180-180\.gif$ reject-img
 
+# 肯德基
+^https?:\/\/dynamicad\.kfc\.com\.cn\/api reject-dict
+
+# 麦当劳
+^https?:\/\/api\.mcd\.cn\/bff\/portal\/home\/hotActivity reject-dict
+^https?:\/\/api\.mcd\.cn\/bff\/portal\/richpop reject-dict
+
+# 瑞幸咖啡
+^https?:\/\/capi\.lkcoffee\.com\/resource\/market\/receiveCoupon\/receiveCouponPop reject-dict
+^https?:\/\/capi\.lkcoffee\.com\/resource\/m\/order\/orderBanner reject-dict
+
+# 库迪咖啡
+^https?:\/\/gateway\.cotticoffee\.com\/cotti-capi\/person\/homeLoginPrompt reject
+^https?:\/\/gateway\.cotticoffee\.com\/cotti-capi\/customer\/position\/adSortList reject-dict
+
+# Manner
+^https?:\/\/triangle\.wearemanner\.com\/mp-api\/v\d\/ads reject-dict
+
+# 茶颜悦色
+^https?:\/\/miniapp\.sexytea2013\.com\/cms\/slot\/byCode\?code=MALL_INDEX_SLOT reject-dict
+
+# 蜜雪冰城
+^https?:\/\/mxsa\.mxbc\.net\/api\/v\d\/adinfo\/adplace\/query reject-dict
+
+# 一点点
+^https?:\/\/cappapi\.alittle-tea\.com\/open\?method=catering\.set\.ad\.initial reject-dict
+
+# 西贝
+^https?:\/\/api\.xibei\.com\.cn\/ad\/api\/Advert\/getAdvertList reject
+
+# 罗森
+^https?:\/\/lawsonapi\.yorentown\.com\/app\/v\d\/globalLaunch\/listAdvert reject-dict
+^https?:\/\/plt\.yorentown\.com\/pltapp\/v\d\/banner reject-dict
+
+# 良品铺子
+^https?:\/\/member\.lxjchina\.com\.cn\/mini-server\/home\/page\/banner reject-dict
+
+# 来伊份
+^https?:\/\/(mobile|shop)\.laichon\.com\/api\/(exposureAdvStatistics|getWebAdvList) reject
+
+# 京东
+^https?:\/\/lop-proxy\.jd\.com\/index\/queryTabBubble reject
+^https?:\/\/lop-proxy\.jd\.com\/home\/banner reject-dict
+^https?:\/\/lop-proxy\.jd\.com\/BeaconFireApi\/queryMarketingRecommendRuleConfigInfo reject-dict
+^https?:\/\/lop-proxy\.jd\.com\/search\/getQuestionnaireByOrderInfo reject-dict
+
+# 盒马
+^https?:\/\/acs\.m\.shyhhema\.com\/h5\/mtop\.wdk\.fc\.recommend\.feeds reject-dict
+
+# 沃尔玛
+^https?:\/\/mapi\.ghsmpwalmart\.com\/api\d\/ec\/navigation\/spread\/querySpreadList reject-dict
+^https?:\/\/mapi\.ghsmpwalmart\.com\/api\d\/ec\/navigation\/user\/getAdvertisementPlayModuleInfo reject-dict
+
+# 永辉
+^https?:\/\/activity\.yonghuivip\.com\/api\/app\/fp\/homepage\/pop reject
+^https?:\/\/activity\.yonghuivip\.com\/api\/\/web\/shensuan\/ad reject
+^https?:\/\/api\.yonghuivip\.com\/api\/fp\/homepage\/pop reject
+
+# 大润发
+^https?:\/\/www-yxapp\.feiniu\.com\/home\/popupWindow reject-dict
+
+# 多点
+^https?:\/\/flow\.dmall\.com\/app\/home\/pops reject
+
+# 12306
+^https?:\/\/minipro\.95504\.net\/app\/json\/ad\/get(Pop|Index)AdData reject
+
+# 顺丰速运
+^https?:\/\/shopic\.sf-express\.com\/index\/home\/get(Popup|Layout) reject
+^https?:\/\/mcs-mimp-web\.sf-express\.com\/mcs-mimp\/integralPlanet\/getCxAdvertiseList reject-dict
+^https?:\/\/ucmp\.sf-express\.com\/proxy\/operation-platform\/info-flow-adver\/query reject
+
+# 中通快递
+^https?:\/\/hdgateway\.zto\.com\/getAdInfo reject-dict
+
+# 圆通速递
+^https?:\/\/mec\.yto\.net\.cn\/api\/market\/queryActivityPromotion reject-dict
+
+# 申通快递
+^https?:\/\/customer-app\.sto\.cn\/api\/app\/banner\/banner reject-dict
+
+# 中国邮政EMS
+^https?:\/\/\w+\.ems\.com\.cn\/[A-Za-z-]+\/advert reject
+^https?:\/\/\w+\.ems\.com\.cn\/mailAd$ reject
+^https?:\/\/\w+\.ems\.com\.cn\/[A-Za-z-]+\/adPlatform reject-dict
+
+# 货拉拉
+^https?:\/\/qapi\.huolala\.cn\/ads reject-dict
+
+# 达达
+^https?:\/\/supplier-api\.imdada\.cn\/fe\/public\/ad\/spot\?forwardServiceName=growth-activity reject-dict
+
+# 滴滴出行
+^https?:\/\/htwkop\.xiaojukeji\.com\/gateway\?api=cms\.htw\.delivery reject-dict
+
+# 嘀嗒出行
+^https?:\/\/capis(-\d)?\.didapinche\.com\/adbase reject
+
+# T3出行
+^https?:\/\/passenger\.t3go\.cn\/passenger-activity-api\/notoken\/api\/v\d\/resource\/getSource reject-dict
+
+# 曹操出行
+^https?:\/\/minicap\.caocaokeji\.cn\/advert-bss\/pullAdvert reject-dict
+
+# 首汽约车
+^https?:\/\/gw-passenger-wap\.01zhuanche\.com\/gw-passenger-wap\/zhuanche-passenger-token\/commonSkipToken\/common\/getAdList reject-dict
+
+# 享道出行
+^https?:\/\/passengerapi\.saicmobility\.com\/ad\/requestAd reject-dict
+
+# 神州租车
+^https?:\/\/apiproxy\.zuche\.com\/resource\/carrctapi\/home\/page\/advertising reject-dict
+^https?:\/\/apiproxy\.zuche\.com\/resource\/carrctapi\/home\/marketing reject-dict
+
+# ETC
+^https?:\/\/ife\.etcp\.cn\/api\/v[0-9]\/advertisement reject
+^https?:\/\/static\.etcp\.cn\/json\/advertisment reject-dict
+^https?:\/\/gw\.etczs\.net\/api\/marketing\/marketing_plan\/release\/get reject-dict
+
+# 特来电
+^https?:\/\/sg\.teld\.cn\/api\/invoke\?SID=(CMS-GetMpAdList|CMS-GetMPBannerByType) reject-dict
+
+# 中国电信
+^https?:\/\/m\.sh\.189\.cn\/business-appletapi\/packBinds\/getAadvertisement reject
+^https?:\/\/m\.sh\.189\.cn\/business-appletapi\/applet\/query\/(banners|getAdItemList) reject-dict
+
+# 华住会
+^https?:\/\/api-fouth-mem\.huazhu\.com\/api\/rights\/bannerList reject-dict
+
+# 南方航空
+^https?:\/\/extra\.csair\.com\/extraClient\/data\/mytrip\/getTripAdvertisement reject
+
+# 携程
+^https?:\/\/m\.ctrip\.com\/restapi\/soa\d\/\d+\/tripAds reject-dict
+
+# 人保
+^https?:\/\/smsp\.epicc\.com\.cn\/WAS\/(pop|float)Windows\/ reject-dict
+
+# 易捷加油
+^https?:\/\/ocrifs\.ejoy\.sinopec\.com\/advertitfs\/advert reject-dict
+
+# 怪兽充电
+^https?:\/\/aag\.enmonster\.com\/apa(\/index)?\/advert reject
+^https?:\/\/aag\.enmonster\.com\/apa(\/discount)?\/activity reject-dict
+
+# 街电
+^https?:\/\/s\.jiediankeji\.com\/adv reject-dict
+
+# 百度网盘
+^https?:\/\/pan\.baidu\.com\/buy\/ad\/ reject
+
+# 故宫博物院
+^https?:\/\/gugongmini\.dpm\.org\.cn\/gugong_applet\/open-screen reject-dict
+
+# 优酷
+^https?:\/\/gw3\.ykccn\.com\/activityServer\/app\/commandAd reject
+^https?:\/\/gw3\.ykccn\.com\/api\/omp\/mt\/appAdvertising\/ reject-dict
+
+# 有赞商家
+^https?:\/\/\w+\.youzan\.com\/wscshop\/shopad reject-dict
+
+# 企迈餐饮
+^https?:\/\/(webapi|miniapp)\.qmai\.cn\/web\/cmk-center\/marketing\/canvas\/advert reject
+
+# 哗啦啦餐饮
+^https?:\/\/cbd-gateway-service-applets\.hualala\.com\/arch\/api\/banner\/QueryBannerImgList reject-dict
+
+# 二维火餐饮
+^https?:\/\/meal\.2dfire\.com\/shop\/dialog\/get_dialog_info_list reject-dict
+
+# 汇付天下
+^https?:\/\/mcsp\.cloudpnr\.com\/api\/miniapp\/popular\/T_MINIAPP$ reject
+^https?:\/\/saas-ad\.cloudpnr\.com\/huifuad-base-api\/api\/tactics\/ad reject-dict
+
+# 商场通用
+^https?:\/\/m\.mallcoo\.cn\/api\/content\/Ads reject
+^https?:\/\/proservice\.powerlong\.com\/advertising reject-dict
+
 [Script]
 # 饿了么首页悬浮模板/场景卡片、订单详情推广字段
 http-response ^https?:\/\/waimai-guide\.ele\.me\/(gw|h5)\/mtop\.alsc\.eleme\.miniapp\.homepage script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/alipay-mini/eleme.js, requires-body=true, timeout=10, tag=支付宝小程序-饿了么首页
 http-response ^https?:\/\/alsc-buy2\.ele\.me\/h5\/mtop\.alsc\.eleme\.order\.detail\.miniapp\.build script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/alipay-mini/eleme.js, requires-body=true, timeout=10, tag=支付宝小程序-饿了么订单详情
 
 [Mitm]
-hostname = api.hellobike.com, waimai-guide.ele.me, shopping.ele.me, alsc-buy2.ele.me, m5-zb.amap.com, guide-acs.m.taobao.com, creditcardapp.bankcomm.com, mdn.alicdn.com
+hostname = api.hellobike.com, waimai-guide.ele.me, shopping.ele.me, alsc-buy2.ele.me, m5-zb.amap.com, guide-acs.m.taobao.com, creditcardapp.bankcomm.com, mdn.alicdn.com, *.ems.com.cn, *.youzan.com, aag.enmonster.com, acs.m.shyhhema.com, activity.yonghuivip.com, api-fouth-mem.huazhu.com, api.mcd.cn, api.xibei.com.cn, api.yonghuivip.com, apiproxy.zuche.com, capi.lkcoffee.com, capis*.didapinche.com, cappapi.alittle-tea.com, cbd-gateway-service-applets.hualala.com, customer-app.sto.cn, dynamicad.kfc.com.cn, extra.csair.com, flow.dmall.com, gateway.cotticoffee.com, gugongmini.dpm.org.cn, gw-passenger-wap.01zhuanche.com, gw.etczs.net, gw3.ykccn.com, hdgateway.zto.com, htwkop.xiaojukeji.com, ife.etcp.cn, lawsonapi.yorentown.com, lop-proxy.jd.com, m.ctrip.com, m.mallcoo.cn, m.sh.189.cn, mapi.ghsmpwalmart.com, mcs-mimp-web.sf-express.com, mcsp.cloudpnr.com, meal.2dfire.com, mec.yto.net.cn, member.lxjchina.com.cn, miniapp.qmai.cn, miniapp.sexytea2013.com, minicap.caocaokeji.cn, minipro.95504.net, mobile.laichon.com, mxsa.mxbc.net, ocrifs.ejoy.sinopec.com, pan.baidu.com, passenger.t3go.cn, passengerapi.saicmobility.com, plt.yorentown.com, proservice.powerlong.com, qapi.huolala.cn, s.jiediankeji.com, saas-ad.cloudpnr.com, sg.teld.cn, shop.laichon.com, shopic.sf-express.com, smsp.epicc.com.cn, static.etcp.cn, supplier-api.imdada.cn, triangle.wearemanner.com, ucmp.sf-express.com, webapi.qmai.cn, www-yxapp.feiniu.com
