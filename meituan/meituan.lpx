@@ -83,8 +83,8 @@ DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
 #DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
 
 # ── ZenmoFeiShi：HTTPDNS / 裸 IP 入口（原样并入，no-resolve 避免触发 DNS）──
-IP-CIDR,202.90.108.13/32,REJECT,no-resolve
-IP-CIDR,202.90.110.46/32,REJECT,no-resolve
+#IP-CIDR,202.90.108.13/32,REJECT,no-resolve
+#IP-CIDR,202.90.110.46/32,REJECT,no-resolve
 IP-CIDR,202.90.108.69/32,REJECT,no-resolve
 IP-CIDR,202.90.110.45/32,REJECT,no-resolve
 IP-CIDR,202.90.108.68/32,REJECT,no-resolve
