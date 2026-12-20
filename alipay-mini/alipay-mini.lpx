@@ -1,0 +1,58 @@
+#!name = 支付宝小程序去广告
+#!desc = 支付宝内小程序去广告：哈啰/饿了么/高德/菜鸟/淘票票/交行信用卡。原规则 zirawell/R-Store 支付宝小程序合集（2026-10-27）转 Loon，并合并微信合集里支付宝版也会请求的哈啰 adx、饿了么 alsc 弹窗/场景卡片。某些规则需清缓存后生效。支付异常先关本插件。
+#!author = zirawell（原规则）/ 阿伦（合并转换）
+#!tag = 去广告,支付宝,小程序
+#!loon_version = 3.5.1(978)
+#!date = 2026-12-20
+#!homepage = https://github.com/guoziqiang233-byte/loon-rules/tree/main/alipay-mini
+#!icon = https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/Filter/AdBlock.png
+
+# 来源与转换说明
+# 1. zirawell/R-Store Rule/Surge/Adblock/All/alipayAdBlock.sgmodule（支付宝小程序-广告拦截合集，2026-10-27）
+#    [Rule] 4 条、[URL Rewrite] 7 条、[Map Local] 12 条、[Body Rewrite] 1 条、[Script] 1 条，全部保留。
+# 2. 同仓库 wechatAdBlock.sgmodule 只合并支付宝版小程序也会请求的 3 条：
+#    哈啰 api.hellobike.com/api?adx、饿了么 mtop.alsc.eleme.homepage.miniapp.popup、
+#    饿了么首页 wechat_miniapp_scene_card_template 字段改名（并入 eleme.js）。
+#    交行 MdbcardWeb、菜鸟 tdwxgateway 等无法确认支付宝会请求的未合并；微信专属域名未合并。
+# 3. Surge 转 Loon：extended-matching/pre-matching 删除；Map Local tiny-gif->reject-img、空JSON->reject-dict；
+#    Body Rewrite 字段改名并入 eleme.js；%APPEND% 删除；上游 MITM 里 aimai-guide.ele.me 拼写错误已修正为 waimai-guide.ele.me 并去重。
+# 4. 未加支付宝 App 生活页规则：未查到现成实证规则，不自创 alipay.com 拦截/MITM，避免影响支付。
+
+[Rule]
+DOMAIN,abapi.hellobike.com,REJECT
+DOMAIN,apmgw.hellobike.com,REJECT
+DOMAIN,cdn.hellobike.com,REJECT
+DOMAIN,ip.hellobike.com,REJECT
+
+[Rewrite]
+# 支付宝原有
+^https?:\/\/api\.hellobike\.com\/api\?msg\.toast\.user reject
+^https?:\/\/api\.hellobike\.com\/api\?homepage\.shortcut\.scene\.perception reject
+^https?:\/\/api\.hellobike\.com\/api\?homepage\.module\.newAlipay reject
+^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.alsc\.interact\.content\.homepage\.float reject
+^https?:\/\/api\.hellobike\.com\/api\?bottom\.aggregation\.tab\.info reject
+^https?:\/\/waimai-guide\.ele\.me\/(gw|h5)\/mtop\.alsc\.eleme\.trigger\.respond reject
+^https?:\/\/api\.hellobike\.com\/api\?homepage\.recommend\.popUp reject
+^https?:\/\/mdn\.alicdn\.com\/imgextra\/i1\/.*-tps-180-180\.gif$ reject-img
+^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.ele\.growth\.fission\.client\.etmd\.et\.getmainpageicon reject-dict
+^https?:\/\/shopping\.ele\.me\/(gw|h5)\/mtop\.o2o\.ad\.exposure\.get reject-dict
+^https?:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource reject-dict
+^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.life\.(popup|aristotle)\.get reject-dict
+^https?:\/\/creditcardapp\.bankcomm\.com\/cnsvPmpaAliCardWeb\/page\/getGuidePageAds reject-dict
+^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads reject-dict
+^https?:\/\/m5-zb\.amap\.com\/ws\/boss\/end\/recommend reject-dict
+^https?:\/\/api\.hellobike\.com\/api\?homepage\.hitch\.awareness reject-dict
+^https?:\/\/waimai-guide\.ele\.me\/(gw|h5)\/mtop\.alsc\.upp\.tbet\.send reject-dict
+^https?:\/\/api\.hellobike\.com\/api\?homepage\.newWelfare\.alipay reject-dict
+^https?:\/\/api\.hellobike\.com\/api\?applet\.homepage\.medal\.activity reject-dict
+# 微信合集合并·哈啰
+^https?:\/\/api\.hellobike\.com\/api\?adx reject-dict
+# 微信合集合并·饿了么
+^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.alsc\.eleme\.homepage\.miniapp\.popup reject-dict
+
+[Script]
+http-response ^https?:\/\/waimai-guide\.ele\.me\/(gw|h5)\/mtop\.alsc\.eleme\.miniapp\.homepage script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/alipay-mini/eleme.js, requires-body=true, timeout=10, tag=支付宝小程序-饿了么首页悬浮/场景卡片
+http-response ^https?:\/\/alsc-buy2\.ele\.me\/h5\/mtop\.alsc\.eleme\.order\.detail\.miniapp\.build script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/alipay-mini/eleme.js, requires-body=true, timeout=10, tag=支付宝小程序-饿了么订单详情推广字段
+
+[Mitm]
+hostname = api.hellobike.com, waimai-guide.ele.me, shopping.ele.me, alsc-buy2.ele.me, m5-zb.amap.com, guide-acs.m.taobao.com, creditcardapp.bankcomm.com, mdn.alicdn.com
