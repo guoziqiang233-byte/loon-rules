@@ -1,8 +1,6 @@
-// 美团去广告 · 四处净化版 v3（2026-12-20）：以 ZenmoFeiShi/Qx MT.js 上游逻辑为底，
-// 目标只保四处无广告：开屏（startupPicture + 外卖 wmapi loadInfo/openscreen/startpicture 回空）、
-// 信息流（lycoris 购物车/我的页场景清空 + 首页 upperBanner/superbanner 模块清空）、
-// 我的页（mine_cross_recommend 删除）、购物车（topBannerArea 清空）。
-// 底栏小团保留上游删除逻辑但不保证（App 可能走裸 IP 通道，脚本匹配不到）。
+// 美团去广告 · 合并版脚本（v2.0.0 自建版：底栏小团/视频模糊匹配+深层清理+日志：按 12.70.403 实机日志适配（促销坑位/CPM 广告/广告联盟图）；去广告固定开启，仅保留 2 个非广告开关）
+// 响应逻辑来源：ZenmoFeiShi/Qx MT.js（2026-10-25），未改判断条件；请求阶段拦截由本插件整合。
+// 仅 hide_tabs / hide_ai 由 Loon [Argument] 传入（默认开）；去广告 / 精简项固定生效。
 const mtqxUrl = (typeof $request !== "undefined" && $request && $request.url) || "";
 const mtqxHideTabs = ["video", "xiaotuan"];
 const mtqxKeepTabs = ["homepage", "mine"];
@@ -10,25 +8,107 @@ const mtqxFeedScenes = ["gwc_feed1_2265", "personalcenter_2154"];
 const mtqxMineHide = ["mine_cross_recommend"];
 const mtqxSearchHide = ["EntranceHotwordsV2Hotwords", "EntranceHotwordsV2ContentCard"];
 
-function mtqxIsObj(v) {
-  return v !== null && typeof v === "object" && !Array.isArray(v);
+const MT_SWITCHES = ["hide_tabs", "hide_ai"];
+const MT_DEFAULTS = { hide_tabs: true, hide_ai: true };
+const MT_ALIAS = {
+  "隐藏底栏视频与小团AI": "hide_tabs",
+  "移除AI角标": "hide_ai"
+};
+
+function mtqxParseBool(v, fallback) {
+  if (typeof v === "boolean") return v;
+  if (typeof v === "number") return v !== 0;
+  if (typeof v === "string") {
+    const s = v.trim().toLowerCase();
+    if (!s || s.startsWith("{{{")) return fallback;
+    if (["true", "1", "on", "yes"].includes(s)) return true;
+    if (["false", "0", "off", "no"].includes(s)) return false;
+  }
+  return fallback;
 }
 
-function mtqxTab(obj) {
+function mtqxConfig() {
+  const cfg = Object.assign({}, MT_DEFAULTS);
+  const set = (k, v) => {
+    const key = Object.prototype.hasOwnProperty.call(cfg, k) ? k : MT_ALIAS[k];
+    if (!key) return;
+    cfg[key] = mtqxParseBool(v, cfg[key]);
+  };
+  if (typeof $argument !== "undefined" && $argument !== null) {
+    if (Array.isArray($argument)) {
+      MT_SWITCHES.forEach((k, i) => { if (i < $argument.length) set(k, $argument[i]); });
+    } else if (typeof $argument === "object") {
+      Object.keys($argument).forEach(k => set(k, $argument[k]));
+    } else if (typeof $argument === "string" && $argument.trim()) {
+      const t = $argument.trim();
+      if (t.startsWith("{")) {
+        try {
+          const o = JSON.parse(t);
+          if (o && typeof o === "object") Object.keys(o).forEach(k => set(k, o[k]));
+        } catch (_) {}
+      } else {
+        t.split(/[&,]/).forEach(p => {
+          const i = p.indexOf("=");
+          if (i > 0) set(p.slice(0, i).trim(), p.slice(i + 1).trim());
+        });
+      }
+    }
+  }
+  return cfg;
+}
+
+const mtqxIsObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+function mtqxIsRequestStage() {
+  return typeof $response === "undefined" || !$response;
+}
+
+// ── 请求阶段：本地回空，替代上游 [Rewrite]（去广告固定开启，不受开关影响）──
+function mtqxRequestStage(A) {
+  const url = mtqxUrl;
+  const RE = {
+    wmapiSplash: /^https?:\/\/wmapi\.meituan\.com\/api\/v\d+\/(?:loadInfo|openscreen|startpicture)(?:\?|$)/i,
+    peisongSplash: /^https?:\/\/peisongapi\.meituan\.com\/client\/getInitiateImage(?:\?|$)/i,
+    imgAd: /^https?:\/\/img\.meituan\.net\/(?:bizad\/bizad_brandCpt_\d+\.jpg(?:\.webp)?|goodsawardpic\/[a-f0-9]+\.png\.webp|(?:adunion|display|dpmobile|midas)\/\w+\.(?:jpg\.webp|gif|jpg)(?:\?.*)?)(?:\?.*)?$/i,
+    pstarAd: /^https?:\/\/p\d\.meituan\.net\/(?:bizad|wmbanner|brandCpt|adunion)\//i,
+    mediaAd: /^https?:\/\/(?:(?:s3plus|flowplus)\.meituan\.net\/(?:v\d\/\w+\/linglong\/\w+\.(?:gif|jpg|mp4)|.*\/brandcpt-vedio\/.*|v1\/mss_\w+\/waimai-alita\/\w+\.zip$)|59\.82\.113\.10\/amdc\/mobileDispatch\?appkey=213807&)/i
+  };
+  const jsonMock = () => $done({ response: { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: "{}" } });
+  const emptyMock = () => $done({ response: { status: 200, headers: { "Content-Type": "application/octet-stream", "Content-Length": "0", "Cache-Control": "no-store" }, body: "" } });
+
+  if (A.hide_tabs && /^https?:\/\/p\d\.meituan\.net\/aixiaotuan\//i.test(url)) return emptyMock();
+  if (RE.wmapiSplash.test(url) || RE.peisongSplash.test(url)) {
+    if (RE.wmapiSplash.test(url)) return jsonMock();
+    return emptyMock();
+  }
+  if (RE.imgAd.test(url)) return emptyMock();
+  if (RE.pstarAd.test(url)) return emptyMock();
+  if (RE.mediaAd.test(url)) {
+    if (/59\.82\.113\.10\/amdc\/mobileDispatch/i.test(url)) return jsonMock();
+    return emptyMock();
+  }
+  return $done({});
+}
+
+function mtqxIsHideTab(t) {
+  if (!mtqxIsObj(t)) return false;
+  const blob = [t.tabName, t.tabId, t.name, t.title, t.moduleName].filter(Boolean).join(" ");
+  return /xiaotuan|aixiaotuan|小团|(^|[^a-z])video([^a-z]|$)|视频/i.test(blob);
+}
+function mtqxTab(obj, A) {
+  let changed = false;
   const res = obj && obj.data && obj.data.resource;
-  if (!mtqxIsObj(res) || !Array.isArray(res.tabArea)) return false;
-  const names = res.tabArea.map(t => (mtqxIsObj(t) ? t.tabName : ""));
-  try { console.log("[Meituan] ads-v3 indexTab tabs: " + names.join(",")); } catch (e) {}
-  if (!mtqxKeepTabs.every(n => names.indexOf(n) >= 0)) return false;
-  const kept = res.tabArea.filter(t => !(mtqxIsObj(t) && mtqxHideTabs.indexOf(t.tabName) >= 0));
-  if (kept.length === res.tabArea.length) return false;
-  res.tabArea = kept;
-  return true;
+  if (mtqxIsObj(res) && Array.isArray(res.tabArea)) {
+    try { console.log("[Meituan] indexTab tabs: " + res.tabArea.map(t => (mtqxIsObj(t) ? (t.tabName || t.title || "?") : "?")).join(",")); } catch (e) {}
+    const kept = res.tabArea.filter(t => !mtqxIsHideTab(t));
+    if (kept.length !== res.tabArea.length && kept.length) { res.tabArea = kept; changed = true; }
+  }
+  if (mtqxCleanTabsDeep(obj, A || { hide_tabs: true })) changed = true;
+  return changed;
 }
 
 function mtqxFeed(obj) {
   const m = mtqxUrl.match(/\/lycoris\/scene\/([A-Za-z0-9_]+)/);
-  try { console.log("[Meituan] ads-v3 lycoris scene: " + (m ? m[1] : "(none)")); } catch (e) {}
   if (!m || mtqxFeedScenes.indexOf(m[1]) < 0) return false;
   if (!mtqxIsObj(obj) || !Array.isArray(obj.data)) return false;
   obj.data = [];
@@ -39,12 +119,21 @@ function mtqxFeed(obj) {
 }
 
 function mtqxMine(obj) {
-  try { console.log("[Meituan] ads-v3 usercenter children: " + (mtqxIsObj(obj) && Array.isArray(obj.children) ? obj.children.map(c => (mtqxIsObj(c) ? ((c.name || "?") + "{" + Object.keys(c).join("|") + "}") : "?")).join(",") : "(no children array)")); } catch (e) {}
-  if (!mtqxIsObj(obj) || !Array.isArray(obj.children)) return false;
-  const kept = obj.children.filter(c => !(mtqxIsObj(c) && mtqxMineHide.indexOf(c.name) >= 0));
-  if (kept.length === obj.children.length) return false;
-  obj.children = kept;
-  return true;
+  let changed = false;
+  const walk = (node) => {
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (!mtqxIsObj(node)) return;
+    for (const k of Object.keys(node)) {
+      const v = node[k];
+      if (Array.isArray(v) && /^(?:children|modules|list)$/i.test(k)) {
+        const kept = v.filter(c => !(mtqxIsObj(c) && /cross_recommend|mine.*recommend|recommend.*mine|猜你喜欢|为你推荐/i.test(String(c.name || c.title || ""))));
+        if (kept.length !== v.length) { node[k] = kept; changed = true; }
+      }
+      walk(node[k]);
+    }
+  };
+  walk(obj);
+  return changed;
 }
 
 function mtqxDefaultWord(obj) {
@@ -117,41 +206,198 @@ function mtqxClearArea(root, key) {
   return changed;
 }
 
-function mtqxHomepage(obj) {
-  // 首页模块：只清空名字明确的广告 banner/促销模块数据，保留分类等业务模块。
-  const mods = obj && obj.data && obj.data.modules;
-  if (!Array.isArray(mods)) return false;
-  const adModules = ["upperBanner", "superbanner", "indexSimplifiedPromotion"];
+// ── 12.70+ 新接口适配：首页 display / 首页信息流 v2 / 小团AI 助手 ──
+function mtqxObjName(v) {
+  if (!mtqxIsObj(v)) return "";
+  const n = v.tabName || v.tabId || v.name || v.title || v.moduleName;
+  return typeof n === "string" ? n : "";
+}
+
+function mtqxIsAiBlob(text) {
+  return /aixiaotuan|xiaotuan|assistify|小团\s*AI|aiHome|aiAssistant|assistantHome/i.test(text || "");
+}
+
+function mtqxLooksLikeAdModule(name) {
+  const s = String(name || "");
+  return /banner|advert|promotion|promo|cpm|(^|[^a-z])(ad|ads|mads|popup|float|redpacket|splash|marketing)([^a-z]|$)/i.test(s);
+}
+
+const MT_PROMO_MODULES = ["indexSimplifiedPromotion", "simplifiedPromotion"];
+
+function mtqxLooksLikeAdItem(o) {
+  if (!mtqxIsObj(o)) return false;
+  const ty = typeof o._type === "string" ? o._type : "";
+  const fr = typeof o._from === "string" ? o._from : "";
+  if (/^(?:cpm|ad|ads|advert|advertisement)$/i.test(ty)) return true;
+  if (/^(?:cpm_ad|cpmad|ad|ads)$/i.test(fr)) return true;
+  for (const k of ["isAd", "is_ad", "ad", "hasAd", "sponsored", "isSponsored", "isAdvertisement"]) {
+    const v = o[k];
+    if (v === true || v === 1 || v === "1" || v === "true") return true;
+  }
+  const img = typeof o.imageUrl === "string" ? o.imageUrl : "";
+  if (/adunion|\/mads\//i.test(img)) return true;
+  for (const k2 of ["adType", "adId", "advertId", "advertiseId", "adCreativeId", "campaignId", "mcampaign", "monitorUrl", "adSource"]) {
+    const v = o[k2];
+    if (v !== undefined && v !== null && v !== "" && v !== 0 && v !== "0" && typeof v !== "object") return true;
+  }
+  for (const k of ["type", "feedType", "dataType", "cardType", "template", "styleType", "moduleType", "bizType"]) {
+    const v = o[k];
+    if (typeof v === "string" && /(^|[_\-\s])(ad|ads|advert|advertisement|promotion|promo|sponsored|brandcpt)([_\-\s]|$)/i.test(v)) return true;
+  }
+  try {
+    const j = JSON.stringify(o);
+    if (/"isAd"\s*:\s*(true|1)|"adType"\s*:\s*"?[1-9]|"ad"\s*:\s*(true|1|\{)|bizad|adunion/i.test(j)) return true;
+  } catch (e) {}
+  return false;
+}
+
+function mtqxDropAdsDeep(node) {
   let changed = false;
-  mods.forEach(m => {
-    if (!mtqxIsObj(m) || adModules.indexOf(m.name) < 0) return;
-    if (mtqxIsObj(m.proxyData) && Array.isArray(m.proxyData.data) && m.proxyData.data.length) {
-      m.proxyData.data = [];
-      changed = true;
+  if (Array.isArray(node)) {
+    for (let i = node.length - 1; i >= 0; i--) {
+      if (mtqxLooksLikeAdItem(node[i])) { node.splice(i, 1); changed = true; continue; }
+      if (mtqxDropAdsDeep(node[i])) changed = true;
     }
-    if (Array.isArray(m.data) && m.data.length) {
-      m.data = [];
-      changed = true;
+  } else if (mtqxIsObj(node)) {
+    for (const k of Object.keys(node)) {
+      if (mtqxDropAdsDeep(node[k])) changed = true;
     }
-  });
-  try { console.log("[Meituan] ads-v3 homepage modules: " + mods.map(m => (mtqxIsObj(m) ? (m.name || "?") : "?")).join(",") + " cleaned=" + changed); } catch (e) {}
+  }
+  return changed;
+}
+
+const MT_BADGE_KEY = /^(?:badge\w*|horn\w*|corner\w*|redDot\w*|reddot\w*|newTag|aiBadge|aiTag)$/i;
+function mtqxDropBadgesDeep(node) {
+  let changed = false;
+  if (Array.isArray(node)) {
+    for (const it of node) if (mtqxDropBadgesDeep(it)) changed = true;
+  } else if (mtqxIsObj(node)) {
+    for (const k of Object.keys(node)) {
+      if (MT_BADGE_KEY.test(k)) { delete node[k]; changed = true; continue; }
+      if (mtqxDropBadgesDeep(node[k])) changed = true;
+    }
+  }
+  return changed;
+}
+
+function mtqxHasBaselineTabs(node) {
+  if (Array.isArray(node)) {
+    for (const it of node) if (mtqxHasBaselineTabs(it)) return true;
+    return false;
+  }
+  if (!mtqxIsObj(node)) return false;
+  for (const k of Object.keys(node)) {
+    const v = node[k];
+    if (Array.isArray(v) && /^(?:tabArea|tabList|tabs|bottomTabs|tabInfos)$/i.test(k)) {
+      const names = v.map(mtqxObjName);
+      if (names.indexOf("homepage") >= 0 && names.indexOf("mine") >= 0) return true;
+    }
+    if (mtqxHasBaselineTabs(v)) return true;
+  }
+  return false;
+}
+
+function mtqxCleanTabsDeep(node, A) {
+  if (!A.hide_tabs) return false;
+  let changed = false;
+  if (Array.isArray(node)) {
+    for (const it of node) if (mtqxCleanTabsDeep(it, A)) changed = true;
+    return changed;
+  }
+  if (!mtqxIsObj(node)) return false;
+  for (const k of Object.keys(node)) {
+    const v = node[k];
+    if (Array.isArray(v) && /^(?:tabArea|tabList|tabs|bottomTabs|tabInfos)$/i.test(k) && v.length) {
+      const kept = v.filter(t => !mtqxIsHideTab(t));
+      if (kept.length !== v.length && kept.length) { node[k] = kept; changed = true; continue; }
+    }
+    if (mtqxCleanTabsDeep(v, A)) changed = true;
+  }
+  return changed;
+}
+
+function mtqxClearModule(m) {
+  let changed = false;
+  if (mtqxIsObj(m.proxyData)) {
+    if (Array.isArray(m.proxyData.data)) {
+      if (m.proxyData.data.length) { m.proxyData.data = []; changed = true; }
+    } else if (Object.keys(m.proxyData).length) {
+      m.proxyData = { data: [] }; changed = true;
+    }
+  }
+  if (Array.isArray(m.data) && m.data.length) { m.data = []; changed = true; }
+  return changed;
+}
+
+function mtqxClearPromoModule(m) {
+  if (!mtqxIsObj(m.proxyData)) return false;
+  const pd = m.proxyData;
+  let changed = false;
+  if (mtqxIsObj(pd.resourcesMap)) {
+    Object.keys(pd.resourcesMap).forEach(k => {
+      if (Array.isArray(pd.resourcesMap[k]) && pd.resourcesMap[k].length) { pd.resourcesMap[k] = []; changed = true; }
+    });
+  }
+  if (typeof pd.status === "number" && pd.status !== 0) { pd.status = 0; changed = true; }
+  if (typeof pd.jsonResult === "string" && pd.jsonResult !== "{}") { pd.jsonResult = "{}"; changed = true; }
+  if (Array.isArray(pd.data) && pd.data.length) { pd.data = []; changed = true; }
+  return changed;
+}
+
+function mtqxHomeDisplay(obj, A) {
+  const d = obj && obj.data;
+  if (!mtqxIsObj(d)) return false;
+  let changed = false;
+  if (Array.isArray(d.modules)) {
+    for (const m of d.modules) {
+      if (!mtqxIsObj(m)) continue;
+      const name = String(m.name || "");
+      let blob = name;
+      try { blob += " " + JSON.stringify(m); } catch (e) {}
+      const isAi = mtqxIsAiBlob(blob);
+      const isVideo = /(^|[^a-z])video([^a-z]|$)/i.test(name);
+      const isTabContainer = mtqxHasBaselineTabs(m);
+      const isPromo = MT_PROMO_MODULES.indexOf(name) >= 0;
+      if (!isTabContainer && (isPromo || mtqxLooksLikeAdModule(name) || (A.hide_tabs && (isAi || isVideo)) || (A.hide_ai && isAi))) {
+        if (isPromo) { if (mtqxClearPromoModule(m)) changed = true; }
+        else if (mtqxClearModule(m)) changed = true;
+      } else if (mtqxDropAdsDeep(m)) {
+        changed = true;
+      }
+    }
+  }
+  if (mtqxDropAdsDeep(d)) changed = true;
+  if (A.hide_ai && mtqxDropBadgesDeep(d)) changed = true;
+  if (mtqxCleanTabsDeep(d, A)) changed = true;
+  return changed;
+}
+
+function mtqxFeedV2(obj) {
+  if (!mtqxIsObj(obj)) return false;
+  return mtqxDropAdsDeep(obj);
+}
+
+function mtqxAssistantHome(obj, A) {
+  if (!A.hide_ai || !mtqxIsObj(obj)) return false;
+  let changed = mtqxDropBadgesDeep(obj);
+  const d = obj.data;
+  if (mtqxIsObj(d)) {
+    if (mtqxIsObj(d.sugDialogueDo) && Array.isArray(d.sugDialogueDo.sugList) && d.sugDialogueDo.sugList.length) {
+      d.sugDialogueDo.sugList = []; changed = true;
+    }
+    if (mtqxIsObj(d.productGuide) && Object.keys(d.productGuide).length) {
+      d.productGuide = {}; changed = true;
+    }
+  }
   return changed;
 }
 
 (function () {
-  // 请求阶段：外卖开屏/启动推荐配置本地回空 JSON（成功空响应，避免拒绝触发旧缓存回退）。
-  if (typeof $response === "undefined" || !$response) {
-    if (/wmapi\.meituan\.com\/api\/v\d+\/(loadInfo|openscreen|startpicture)/.test(mtqxUrl) ||
-        /apimobile\.meituan\.com\/group\/v4\/recommend\/home\/startPageChannel/.test(mtqxUrl)) {
-      try { console.log("[Meituan] ads-v3 splash config emptied: " + mtqxUrl.split("?")[0]); } catch (e) {}
-      $done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: "{}" } });
-      return;
-    }
-    $done({});
-    return;
-  }
-  const body = $response.body;
-  if (typeof body !== "string" || !body) {
+  const A = mtqxConfig();
+  if (mtqxIsRequestStage()) return mtqxRequestStage(A);
+
+  const body = $response && typeof $response.body === "string" ? $response.body : "";
+  if (!body) {
     $done({});
     return;
   }
@@ -164,25 +410,18 @@ function mtqxHomepage(obj) {
   }
   let changed = false;
   try {
-    if (/\/aggroup\/indexTab/.test(mtqxUrl)) changed = mtqxTab(obj);
+    if (A.hide_tabs && /\/aggroup\/indexTab/.test(mtqxUrl)) changed = mtqxTab(obj, A);
+    else if (/\/aggroup\/homepage\/display/.test(mtqxUrl)) changed = mtqxHomeDisplay(obj, A);
+    else if (/\/group\/v2\/recommend\/homepage\/city\//.test(mtqxUrl)) changed = mtqxFeedV2(obj);
     else if (/\/lycoris\/scene\//.test(mtqxUrl)) changed = mtqxFeed(obj);
     else if (/\/usercenter\/display/.test(mtqxUrl)) changed = mtqxMine(obj);
     else if (/\/searchpage\/defaultword/.test(mtqxUrl)) changed = mtqxDefaultWord(obj);
     else if (/\/searchpage\/hotword\/city\/divide\/hotrecommend\//.test(mtqxUrl)) changed = mtqxHotRecommend(obj);
-    else if (/\/assistant\/getAppClientHornConfig/.test(mtqxUrl)) changed = mtqxAiSkill(obj);
-    else if (/\/mop\/entry\/shoppingCartEntry/.test(mtqxUrl)) {
-      try {
-        const holders = [obj, obj && obj.data];
-        const desc = holders.map(h => {
-          if (!mtqxIsObj(h)) return "(none)";
-          return [h.resourcesMap, h.resource].map(r => mtqxIsObj(r) ? Object.keys(r).map(k => k + ":" + (Array.isArray(r[k]) ? r[k].length : typeof r[k])).join("|") : "(none)").join(";");
-        }).join(" // ");
-        console.log("[Meituan] ads-v3 cart areas: " + desc + " topKeys=" + (mtqxIsObj(obj) ? Object.keys(obj).join("|") : "?"));
-      } catch (e) {}
-      changed = mtqxClearArea(obj, "topBannerArea");
-    }
+    else if (A.hide_ai && /\/assistant\/getAppClientHornConfig/.test(mtqxUrl)) changed = mtqxAiSkill(obj);
+    else if (/\/assistant\/homepage/.test(mtqxUrl)) changed = mtqxAssistantHome(obj, A);
+    else if (/\/mop\/entry\/shoppingCartEntry/.test(mtqxUrl)) changed = mtqxClearArea(obj, "topBannerArea");
     else if (/\/entryModule\/startupPicture/.test(mtqxUrl)) changed = mtqxClearArea(obj, "startupPicArea");
-    else if (/\/aggroup\/homepage\/display/.test(mtqxUrl)) changed = mtqxHomepage(obj);
+    else { changed = mtqxCleanTabsDeep(obj, A); if (mtqxMine(obj)) changed = true; if (mtqxDropAdsDeep(obj)) changed = true; }
   } catch (e) {
     changed = false;
   }
