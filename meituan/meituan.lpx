@@ -5,7 +5,7 @@
 #!author = ZenmoFeiShi / 奶思 / Release_wei / Blackmatrix7（合并去重 by Guo）
 #!tag = 去广告,美团,美团外卖
 #!loon_version = 3.5.3(1014)
-#!date = 2026-12-18
+#!date = 2026-12-20
 #!homepage = https://github.com/guoziqiang233-byte/loon-rules/tree/main/meituan
 
 # ============================================================================
@@ -75,12 +75,15 @@ DOMAIN,shark-ps.meituan.com,REJECT
 DOMAIN,shark-wm.sankuai.com,REJECT
 DOMAIN,shark.dianping.com,REJECT
 DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
-#DOMAIN,httpdnsmultiapi.meituan.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
-#DOMAIN,httpdnsmultiapivip.meituan.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
-#DOMAIN,httpdns.meituan.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
-#DOMAIN,httpdnsvip.meituan.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
-#DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
-#DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT  # disabled: HTTPDNS block breaks IM chat (pubmsg) resolution
+# 2026-12-20 按 Qi 要求恢复 HTTPDNS 拦截实测：逼 App 走系统 DNS 域名通道，
+# 使 indexTab/我的页接口能被 MITM 脚本清理；pubmsg/mtmessage 直连放行保留在上方。
+# 若消息/选位置受影响，回滚即重新注释这 6 条。
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
+DOMAIN,httpdns.meituan.com,REJECT
+DOMAIN,httpdnsvip.meituan.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
 
 # ── ZenmoFeiShi：HTTPDNS / 裸 IP 入口（原样并入，no-resolve 避免触发 DNS）──
 #IP-CIDR,202.90.108.13/32,REJECT,no-resolve
