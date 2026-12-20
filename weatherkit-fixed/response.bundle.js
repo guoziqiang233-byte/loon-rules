@@ -5,7 +5,7 @@
     try { __wkArg = typeof $argument === "string" ? JSON.parse($argument) : ($argument || {}); } catch (e) {}
     var __wkReplaceForeign = __wkArg["Foreign.Replace"] === true || __wkArg["Foreign.Replace"] === "true";
     var __wkUrl = (typeof $request !== "undefined" && $request.url) || "";
-    var __wkM = __wkUrl.match(/\/api\/v[23]\/weather\/(-?[\d.]+)\/(-?[\d.]+)\//);
+    var __wkM = __wkUrl.match(/\/api\/v[23]\/weather\/(?:[^\/]+\/)?(-?[\d.]+)\/(-?[\d.]+)(?:\?|\/|$)/);
     if (__wkM && !__wkReplaceForeign) {
       var __wkLat = parseFloat(__wkM[1]), __wkLon = parseFloat(__wkM[2]);
       var __wkInChina = __wkLat >= 17.5 && __wkLat <= 54 && __wkLon >= 73 && __wkLon <= 135.5
