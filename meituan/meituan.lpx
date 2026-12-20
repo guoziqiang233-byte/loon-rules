@@ -1,4 +1,4 @@
-#!name = 美团去广告 · 自建版
+#!name = 美团去广告 · 上游回归版
 #!desc = 合并 ZenmoFeiShi、奶思、Release_wei、Blackmatrix7 上游并去重；去广告与精简项固定开启，适配 12.70.403 实机接口（促销坑位 / CPM 广告 / 广告联盟图）；仅保留 2 个 Loon 图形开关（隐藏底栏视频与小团AI、移除 AI 角标）。脚本自托管，地址固定。
 #!openUrl = https://apps.apple.com/app/id423084029
 #!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/meituan.png
@@ -46,9 +46,6 @@
 #         Release_wei / paperclip / loonlab / 可莉等），彻底划掉美团和美团外卖再重开。
 # ============================================================================
 
-[Argument]
-hide_tabs = switch,true,tag=隐藏底栏视频与小团AI,desc=去掉底栏「视频」「小团 AI」，保留首页与我的
-hide_ai = switch,true,tag=移除AI角标,desc=清空助手配置里的 AI 技能 / 角标
 
 [Rule]
 # ── 对话放行：骑手/商家 IM ──
@@ -123,31 +120,16 @@ IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
 
 
 [Script]
-# ── 请求阶段本地回空（替代 [Rewrite]，去广告固定开启）──
-http-request ^https?:\/\/wmapi\.meituan\.com\/api\/v\d+\/(?:loadInfo|openscreen|startpicture)(?:\?|$) script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-外卖开屏接口
-http-request ^https?:\/\/peisongapi\.meituan\.com\/client\/getInitiateImage(?:\?|$) script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-外卖启动图
-http-request ^https?:\/\/img\.meituan\.net\/(?:bizad|goodsawardpic|adunion|display|dpmobile|midas)\/ script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-广告图片
-http-request ^https?:\/\/p\d\.meituan\.net\/(?:bizad|wmbanner|brandCpt|adunion)\/ script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-广告图片2
-http-request ^https?:\/\/(?:s3plus|flowplus)\.meituan\.net\/(?:v\d\/\w+\/linglong\/|.*brandcpt-vedio\/|v1\/mss_\w+\/waimai-alita\/) script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-广告视频素材
-http-request ^http:\/\/59\.82\.113\.10\/amdc\/mobileDispatch\?appkey=213807& script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-广告调度
-# ── 响应净化：8 个接口，去广告固定开启，仅底栏 Tab / AI 角标受开关控制 ──
-http-request ^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-底栏强制回源
-http-request ^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-我的页强制回源
-http-request ^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/personalcenter_2154(?:\?|$) script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-我的页广告强制回源
-http-response ^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-精简底栏Tab
-http-response ^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(?:gwc_feed1_2265|personalcenter_2154)(?:\?|$) script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-移除信息流广告
-http-response ^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-精简我的页面
-http-response ^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/defaultword script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-移除搜索默认词
-http-response ^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/hotword\/city\/divide\/hotrecommend\/ script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-移除热搜推荐
-http-response ^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-移除AI角标
-http-response ^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-移除购物车横幅
-http-response ^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-移除开屏广告
+# 上游回归版 v1：仅保留上游 8 个 http-response 接口，无 http-request、无开关参数。
+http-response ^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-精简底栏Tab
+http-response ^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(?:gwc_feed1_2265|personalcenter_2154)(?:\?|$) script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-移除信息流广告
+http-response ^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-精简我的页面
+http-response ^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/defaultword script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-移除搜索默认词
+http-response ^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/hotword\/city\/divide\/hotrecommend\/ script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-移除热搜推荐
+http-response ^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-移除AI角标
+http-response ^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-移除购物车横幅
+http-response ^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, tag=美团-移除开屏广告
 
-http-response ^https?:\/\/apimobile\.meituan\.com\/aggroup\/homepage\/display script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-首页模块净化
-http-response ^https?:\/\/feedguess\.meituan\.com\/group\/v2\/recommend\/homepage\/city\/\d+ script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-首页信息流
-http-response ^https?:\/\/assistify\.meituan\.com\/assistant\/homepage script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-助手角标
-http-response ^https?:\/\/portal-portm\.meituan\.com\/horn(?:\?|$) script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-底栏配置净化
-http-response ^https?:\/\/apimobile\.meituan\.com\/abtest\/ script-path=https://raw.githubusercontent.com/guoziqiang233-byte/loon-rules/main/meituan/Meituan.js, requires-body=true, timeout=10, argument=[{hide_tabs},{hide_ai}], tag=美团-AB配置净化
 [Mitm]
 # 只保留真正需要 Script / Rewrite 的主机；httpdns 等纯域名 REJECT 的已移出。
-hostname = portal-portm.meituan.com, apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, wmapi.meituan.com, img.meituan.net, p*.meituan.net, s3plus.meituan.net, flowplus.meituan.net, peisongapi.meituan.com
+hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, httpdns.meituan.com, httpdnsmultiapi.meituan.com
