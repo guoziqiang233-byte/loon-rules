@@ -15,8 +15,9 @@
     try { const j = JSON.parse(data); alerts = (j.result && j.result.alert && j.result.alert.content) || j.data || j.alerts || j.content || (Array.isArray(j) ? j : []); if (!Array.isArray(alerts)) alerts = [alerts]; } catch (e) {}
     if (!alerts.length) return page("<h1>天气预警</h1><p>当前地区暂无生效预警，或预警已解除。</p>");
     const inner = "<h1>天气预警</h1>" + alerts.map(a =>
-      "<div class=\"card\"><h2>" + esc(a.title || "气象预警") + "</h2><p>" + esc(a.description || a.desc || "") + "</p>" +
-      (a.source ? "<p class=\"src\">数据来源：" + esc(a.source) + "</p>" : "") + "</div>").join("") +
+      "<div class=\"card\"><h2>" + esc(a.event_name || a.title || "气象预警") + "</h2><p>" + esc(a.description || a.headline || a.desc || "") + "</p>" +
+      (a.instruction ? "<p>" + esc(a.instruction) + "</p>" : "") +
+      ((a.sender_name || a.source) ? "<p class=\"src\">发布：" + esc(a.sender_name || a.source) + "</p>" : "") + "</div>").join("") +
       "<p class=\"src\">数据由彩云天气提供</p>";
     page(inner);
   });
