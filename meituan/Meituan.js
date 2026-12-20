@@ -76,6 +76,14 @@ function mtqxRequestStage(A) {
   const jsonMock = () => $done({ response: { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: "{}" } });
   const emptyMock = () => $done({ response: { status: 200, headers: { "Content-Type": "application/octet-stream", "Content-Length": "0", "Cache-Control": "no-store" }, body: "" } });
 
+  // 守护（2026-12-20 Qi 要求手动清理）：底栏/我的页/我的页信息流接口
+  // 每次请求强制回源校验，App 不能拿本地缓存糊弄，清理脚本必运行。
+  if (/\/aggroup\/indexTab|\/usercenter\/display|\/lycoris\/scene\/personalcenter_2154/.test(url)) {
+    const h = Object.assign({}, ($request && $request.headers) || {});
+    for (const k of Object.keys(h)) if (/^(if-none-match|if-modified-since|cache-control)$/i.test(k)) delete h[k];
+    h["Cache-Control"] = "no-cache";
+    return $done({ headers: h });
+  }
   if (A.hide_tabs && /^https?:\/\/p\d\.meituan\.net\/aixiaotuan\//i.test(url)) return emptyMock();
   if (RE.wmapiSplash.test(url) || RE.peisongSplash.test(url)) {
     if (RE.wmapiSplash.test(url)) return jsonMock();
