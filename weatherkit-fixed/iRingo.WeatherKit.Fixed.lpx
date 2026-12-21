@@ -7,13 +7,13 @@
 #!tag =  iRingo
 #!system = iOS,iPadOS,macOS,watchOS
 #!date = 2026-12-06 02:08:32
-#!version = 4.0.0-beta5-fix32
+#!version = 4.0.0-beta5-fix33
 #!system_version = 18
 
 [Argument]
 DataSets = input,"airQuality,currentWeather,forecastDaily,forecastHourly,forecastNextHour,weatherAlerts",tag=[数据集],desc=选择需要解析并处理的数据集；未选择的数据槽始终保持原样透传，不作修改。
 Weather.Provider = select,"ColorfulClouds","WeatherKit","QWeather",tag=[天气] 数据源,desc=使用选定的数据源替换天气数据。
-WeatherAlerts.Provider = select,"ColorfulClouds","QWeatherWeb","WeatherKit","QWeather",tag=[天气预警] 数据源,desc=使用选定的数据源处理天气预警数据。
+WeatherAlerts.Provider = select,"QWeatherWeb","ColorfulClouds","WeatherKit","QWeather",tag=[天气预警] 数据源,desc=使用选定的数据源处理天气预警数据。
 NextHour.Provider = select,"ColorfulClouds","WeatherKit","QWeather",tag=[未来一小时降水强度] 数据源,desc=使用选定的数据源填充未来一小时降水强度的数据。
 AirQuality.Current.Pollutants.Provider = select,"ColorfulClouds","QWeather",tag=[今日污染物] 数据源,desc=使用选定的数据源填补污染物数据。
 AirQuality.Calculate.Algorithm = select,"CN_DEATH_AQHI","EU_EAQI","None","UBA","WAQI_InstantCast_US","WAQI_InstantCast_CN","WAQI_InstantCast_CN_25_DRAFT","CA_AQHI","HK_AQHI","AQHI_Multi_CN","AQHI_Multi_CN_HK","CN_DEATH_HK_AQHI",tag=[iRingo内置算法] 算法,desc=使用内置算法，通过污染物数据本地计算空气指数。InstantCast源自于WAQI，美标版本使用了WAQI的臭氧标准。
