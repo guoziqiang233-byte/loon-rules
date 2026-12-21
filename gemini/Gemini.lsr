@@ -1,5 +1,5 @@
-# NAME: Gemini 分流
-# DESC: Gemini / AI Studio / NotebookLM 分流规则（基于 blackmatrix7 并补充 aistudio、notebooklm、labs 等域名）
+# NAME: Gemini
+# DESC: Gemini / AI Studio / NotebookLM 分流规则（补全版，基于 blackmatrix7 并补充 aistudio、notebooklm、labs 等域名）
 # UPDATED: 2026-12-19
 
 DOMAIN-SUFFIX,gemini.google.com
