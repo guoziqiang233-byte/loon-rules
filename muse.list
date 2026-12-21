@@ -5,6 +5,7 @@
 # live Loon log 2026-12-18 (ar.graph.meta.com regional Graph auth).
 
 # Muse app: site, session backend, agent app hosting
+# Deduped 2026-12-21: removed 5 duplicate/covered rules, coverage unchanged. 14 rules.
 DOMAIN-SUFFIX,muse.ai
 DOMAIN,meta-agents-apps.workers.dev
 
@@ -16,20 +17,15 @@ DOMAIN-SUFFIX,ecto1usercontent.com
 DOMAIN-SUFFIX,metaaivm.com
 
 # Hatch backend API
-DOMAIN,hatch-api.meta.ai
 
 # Meta shared login / Graph auth (kept on same egress as Muse to avoid session split)
 DOMAIN,auth.meta.com
-DOMAIN,meta.graph.meta.com
 DOMAIN-SUFFIX,graph.meta.com
 
 # Meta AI shared login / assistant backend (covers dev/api/research.meta.ai)
 DOMAIN-SUFFIX,meta.ai
 
 # Meta Model API console + API base (Muse Spark / Image / Voice, Muse Code, Agent Engine)
-DOMAIN,dev.meta.ai
-DOMAIN,api.meta.ai
-DOMAIN,research.meta.ai
 
 # From live Loon log 2026-12-20 (Muse app)
 DOMAIN,graph.facebook.com
