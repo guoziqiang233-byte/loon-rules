@@ -1,4 +1,4 @@
-# Meta Muse (personal AI agent) + Meta Model API — Loon rule subscription
+# Muse 分流
 # Policy group "AI" below must match your existing group name.
 # Sources: nullgen-inc/ai-blocklist muse.domains.txt (2026-09-30), kenzok8/ruleset rule/Muse.list,
 # Meta dev docs dev.meta.ai / api.meta.ai, seminal.ai Meta reference, rohanadwankar.github.io Muse internals, leescot.com Muse AI internals,

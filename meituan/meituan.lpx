@@ -1,4 +1,4 @@
-#!name = 美团去广告 · 自建版
+#!name = 美团去广告
 #!desc = 合并 ZenmoFeiShi、奶思、Release_wei、Blackmatrix7 上游并去重；去广告与精简项固定开启，适配 12.70.403 实机接口（促销坑位 / CPM 广告 / 广告联盟图）；仅保留 2 个 Loon 图形开关（隐藏底栏视频与小团AI、移除 AI 角标）。脚本自托管，地址固定。
 #!openUrl = https://apps.apple.com/app/id423084029
 #!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/meituan.png

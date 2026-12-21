@@ -1,4 +1,4 @@
-# Telegram — Loon rule subscription (no policy on each line)
+# Telegram 分流
 # Based on blackmatrix7/ios_rule_script rule/Loon/Telegram/Telegram.list (updated 2025-09-10):
 # https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Telegram/Telegram.list
 # Copied 2026-12-21 for Qi. Domains + IP ranges (Telegram DCs connect by bare IP, IP rules matter).
