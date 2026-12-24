@@ -11,7 +11,7 @@
       var __wkInChina = __wkLat >= 17.5 && __wkLat <= 54 && __wkLon >= 73 && __wkLon <= 135.5
         && !(__wkLon > 124.5 && __wkLat < 41)
         && !(__wkLat < 22.5 && __wkLon < 107.5);
-      if (!__wkInChina) { try { var __wkDs = String(__wkArg["DataSets"]||"").split(",").filter(function(d){ return ["currentWeather","forecastDaily","forecastHourly"].indexOf(d.trim())===-1; }); __wkArg["DataSets"]=__wkDs.join(","); globalThis.$argument=JSON.stringify(__wkArg); } catch(e){} globalThis.__wkForeign=1; }
+      if (!__wkInChina) { $done({}); globalThis.$done=function(){}; globalThis.__wkForeign=1; }
     }
   } catch (e) {}
 /* WeatherKit Fixed fix8: cache ColorfulClouds GET responses (50s) to speed up refresh */
