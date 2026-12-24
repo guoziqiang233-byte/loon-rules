@@ -5,7 +5,7 @@
     try { __wkArg = typeof $argument === "string" ? JSON.parse($argument) : ($argument || {}); } catch (e) {}
     var __wkReplaceForeign = __wkArg["Foreign.Replace"] === true || __wkArg["Foreign.Replace"] === "true" || (__wkArg.Foreign && (__wkArg.Foreign.Replace===true||__wkArg.Foreign.Replace==="true"));
     var __wkUrl = (typeof $request !== "undefined" && $request.url) || "";
-    try{console.log("[fix44] guard url="+__wkUrl.slice(0,120));}catch(e){}
+    try{console.log("[fix45] guard url="+__wkUrl.slice(0,120));}catch(e){}
     var __wkM = __wkUrl.match(/\/api\/v[23]\/weather\/(?:[^\/]+\/)?(-?[\d.]+)\/(-?[\d.]+)(?:\?|\/|$)/);
     if (__wkM && !__wkReplaceForeign) {
       var __wkLat = parseFloat(__wkM[1]), __wkLon = parseFloat(__wkM[2]);
@@ -17,33 +17,65 @@
         var __wkSynth=null;
         try {
           var __wkBody=(typeof $response!=="undefined"&&$response&&$response.body)||null;
-          var __wkBytes=__wkBody instanceof Uint8Array?__wkBody:(__wkBody instanceof ArrayBuffer?new Uint8Array(__wkBody):(typeof __wkBody==="string"?Uint8Array.from(__wkBody,function(c){return c.charCodeAt(0)&255;}):(Array.isArray(__wkBody)?new Uint8Array(__wkBody):null)));
+          var __wkBytes=(typeof ArrayBuffer!=="undefined"&&ArrayBuffer.isView&&ArrayBuffer.isView(__wkBody))?new Uint8Array(__wkBody.buffer,__wkBody.byteOffset,__wkBody.byteLength):(__wkBody instanceof ArrayBuffer?new Uint8Array(__wkBody):(typeof __wkBody==="string"?Uint8Array.from(__wkBody,function(c){return c.charCodeAt(0)&255;}):(Array.isArray(__wkBody)?new Uint8Array(__wkBody):null)));
           if (__wkBytes && __wkBytes.length>16) {
             var __wkDV=new DataView(__wkBytes.buffer,__wkBytes.byteOffset,__wkBytes.byteLength);
-            var __wkRoot=__wkDV.getUint32(0,true);
-            var __wkField=function(table,voff){ var vt=table-__wkDV.getInt32(table,true); var off=__wkDV.getUint16(vt+voff,true); return off?table+off:0; };
-            var __wkCurOff=0;
-            for (var __wkRO=4;__wkRO<=40&&!__wkCurOff;__wkRO+=2){ var __wkTry=__wkField(__wkRoot,__wkRO); if(__wkTry){ try{ var __wkT=__wkTry+__wkDV.getUint32(__wkTry,true); var __wkCO=__wkField(__wkT,14)||__wkField(__wkT,16); if(__wkCO){ var __wkCC=__wkDV.getUint8(__wkCO); if(__wkCC>=0&&__wkCC<=44){__wkCurOff=__wkTry;} } }catch(e){} } }
-            if (__wkCurOff) {
-              var __wkCur=__wkCurOff+__wkDV.getUint32(__wkCurOff,true);
-              var __wkCodeOff=__wkField(__wkCur,14)||__wkField(__wkCur,16), __wkPercOff=__wkField(__wkCur,20)||__wkField(__wkCur,22), __wkIntOff=__wkField(__wkCur,46)||__wkField(__wkCur,48);
-              var __wkCode=__wkCodeOff?__wkDV.getUint8(__wkCodeOff):0;
+            var __wkLen=__wkBytes.byteLength;
+            var __wkU32=function(o){ return (o>=0&&o+4<=__wkLen)?__wkDV.getUint32(o,true):0; };
+            var __wkField=function(table,voff){
+              if (!(table>0&&table+4<=__wkLen)) return 0;
+              var vt=table-__wkDV.getInt32(table,true);
+              if (!(vt>=0&&vt+4<=__wkLen)) return 0;
+              if (voff>=__wkDV.getUint16(vt,true)) return 0;
+              var off=__wkDV.getUint16(vt+voff,true);
+              return off?table+off:0;
+            };
+            var __wkIndirect=function(o){ var t=o+__wkU32(o); return (t>0&&t+4<=__wkLen)?t:0; };
+            var __wkVer=(__wkUrl.indexOf("/api/v3/")!==-1)?3:2;
+            var __wkRoot=__wkU32(0);
+            var __wkCurOff=(__wkRoot>0&&__wkRoot+4<=__wkLen)?__wkField(__wkRoot,6):0;
+            var __wkCur=__wkCurOff?__wkIndirect(__wkCurOff):0;
+            if (__wkCur) {
+              var __wkCodes=[];
+              if (__wkVer===3) {
+                var __wkVecOff=__wkField(__wkCur,6);
+                var __wkVec=__wkVecOff?__wkIndirect(__wkVecOff):0;
+                if (__wkVec) {
+                  var __wkN=Math.min(__wkU32(__wkVec),16);
+                  for (var __wkI2=0;__wkI2<__wkN&&__wkVec+4+__wkI2<__wkLen;__wkI2++) __wkCodes.push(__wkDV.getUint8(__wkVec+4+__wkI2));
+                }
+              } else {
+                var __wkCodeOff=__wkField(__wkCur,16);
+                if (__wkCodeOff) __wkCodes.push(__wkDV.getInt8(__wkCodeOff));
+              }
+              var __wkPercOff=__wkField(__wkCur,22), __wkIntOff=__wkField(__wkCur,48);
               var __wkPerc=__wkPercOff?__wkDV.getFloat32(__wkPercOff,true):0;
               var __wkInt=__wkIntOff?__wkDV.getFloat32(__wkIntOff,true):0;
-              try{console.log("[fix44] foreign code="+__wkCode+" perc="+__wkPerc+" int="+__wkInt);}catch(e){}
-              var __wkWet=[2,4,7,8,10,11,13,15,16,19,20,21,25,26,27,28,29,31,32,34,35,36,38].indexOf(__wkCode)!==-1;
+              if (!isFinite(__wkPerc)) __wkPerc=0;
+              if (!isFinite(__wkInt)) __wkInt=0;
+              var __wkWetList=__wkVer===3?[2,4,7,8,10,11,13,15,16,19,20,21,25,26,27,28,29,31,32,33,34,35,36,38]:[1,2,6,7,9,14,15,18,22,26,30,33];
+              var __wkSnowList=__wkVer===3?[2,4,8,16,20,27,29,31,33,38]:[1,7,15,26,33];
+              var __wkWet=false, __wkSnow=false;
+              for (var __wkI3=0;__wkI3<__wkCodes.length;__wkI3++) {
+                if (__wkWetList.indexOf(__wkCodes[__wkI3])!==-1) __wkWet=true;
+                if (__wkSnowList.indexOf(__wkCodes[__wkI3])!==-1) __wkSnow=true;
+              }
+              try{console.log("[fix45] foreign v"+__wkVer+" codes="+__wkCodes.join(",")+" perc="+__wkPerc+" int="+__wkInt+" wet="+(__wkWet?1:0));}catch(e){}
               if (__wkWet || __wkPerc>0.1 || __wkInt>0.1) {
-                var __wkSnow=[2,4,8,16,20,27,29,31,33,38].indexOf(__wkCode)!==-1;
-                var __wkMmph=Math.max(__wkInt,0.5);
+                var __wkMmph=Math.max(__wkInt,__wkPerc,0.5);
                 __wkSynth={snow:__wkSnow,mmph:__wkMmph,lat:__wkLat,lon:__wkLon};
               }
+            } else {
+              try{console.log("[fix45] foreign v"+__wkVer+" no-currentWeather len="+__wkLen);}catch(e){}
             }
+          } else {
+            try{console.log("[fix45] foreign no-body");}catch(e){}
           }
-        } catch(e) { __wkSynth=null; }
+        } catch(e) { try{console.log("[fix45] foreign parse-error "+(e&&e.message||e));}catch(e2){} __wkSynth=null; }
         if (!__wkSynth) { $done({}); globalThis.$done=function(){}; }
         else {
           globalThis.__wkSynth=1;
-          try { __wkArg["DataSets"]="forecastNextHour"; globalThis.$argument=JSON.stringify(__wkArg); } catch(e) {}
+          try { __wkArg["DataSets"]="forecastNextHour"; globalThis.$argument=__wkArg; } catch(e) {}
           try {
             if (typeof $httpClient!=="undefined" && $httpClient.get && !$httpClient.__wkSynthWrapped) {
               var __wkOrigGet2=$httpClient.get.bind($httpClient);
