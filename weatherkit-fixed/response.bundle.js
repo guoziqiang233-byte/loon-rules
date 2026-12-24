@@ -3,7 +3,7 @@
   try {
     var __wkArg = {};
     try { __wkArg = typeof $argument === "string" ? JSON.parse($argument) : ($argument || {}); } catch (e) {}
-    var __wkReplaceForeign = __wkArg["Foreign.Replace"] === true || __wkArg["Foreign.Replace"] === "true";
+    var __wkReplaceForeign = __wkArg["Foreign.Replace"] === true || __wkArg["Foreign.Replace"] === "true" || (__wkArg.Foreign && (__wkArg.Foreign.Replace===true||__wkArg.Foreign.Replace==="true"));
     var __wkUrl = (typeof $request !== "undefined" && $request.url) || "";
     var __wkM = __wkUrl.match(/\/api\/v[23]\/weather\/(?:[^\/]+\/)?(-?[\d.]+)\/(-?[\d.]+)(?:\?|\/|$)/);
     if (__wkM && !__wkReplaceForeign) {
@@ -16,20 +16,22 @@
         var __wkSynth=null;
         try {
           var __wkBody=(typeof $response!=="undefined"&&$response&&$response.body)||null;
-          var __wkBytes=__wkBody instanceof Uint8Array?__wkBody:(__wkBody instanceof ArrayBuffer?new Uint8Array(__wkBody):null);
+          var __wkBytes=__wkBody instanceof Uint8Array?__wkBody:(__wkBody instanceof ArrayBuffer?new Uint8Array(__wkBody):(typeof __wkBody==="string"?Uint8Array.from(__wkBody,function(c){return c.charCodeAt(0)&255;}):(Array.isArray(__wkBody)?new Uint8Array(__wkBody):null)));
           if (__wkBytes && __wkBytes.length>16) {
             var __wkDV=new DataView(__wkBytes.buffer,__wkBytes.byteOffset,__wkBytes.byteLength);
             var __wkRoot=__wkDV.getUint32(0,true);
             var __wkField=function(table,voff){ var vt=table-__wkDV.getInt32(table,true); var off=__wkDV.getUint16(vt+voff,true); return off?table+off:0; };
-            var __wkCurOff=__wkField(__wkRoot,6);
+            var __wkCurOff=0;
+            for (var __wkRO=4;__wkRO<=40&&!__wkCurOff;__wkRO+=2){ var __wkTry=__wkField(__wkRoot,__wkRO); if(__wkTry){ try{ var __wkT=__wkTry+__wkDV.getUint32(__wkTry,true); var __wkCO=__wkField(__wkT,14)||__wkField(__wkT,16); if(__wkCO){ var __wkCC=__wkDV.getUint8(__wkCO); if(__wkCC>=0&&__wkCC<=44){__wkCurOff=__wkTry;} } }catch(e){} } }
             if (__wkCurOff) {
               var __wkCur=__wkCurOff+__wkDV.getUint32(__wkCurOff,true);
-              var __wkCodeOff=__wkField(__wkCur,16), __wkPercOff=__wkField(__wkCur,22), __wkIntOff=__wkField(__wkCur,48);
+              var __wkCodeOff=__wkField(__wkCur,14)||__wkField(__wkCur,16), __wkPercOff=__wkField(__wkCur,20)||__wkField(__wkCur,22), __wkIntOff=__wkField(__wkCur,46)||__wkField(__wkCur,48);
               var __wkCode=__wkCodeOff?__wkDV.getUint8(__wkCodeOff):0;
               var __wkPerc=__wkPercOff?__wkDV.getFloat32(__wkPercOff,true):0;
               var __wkInt=__wkIntOff?__wkDV.getFloat32(__wkIntOff,true):0;
+              try{console.log("[fix43] foreign code="+__wkCode+" perc="+__wkPerc+" int="+__wkInt);}catch(e){}
               var __wkWet=[2,4,7,8,10,11,13,15,16,19,20,21,25,26,27,28,29,31,32,34,35,36,38].indexOf(__wkCode)!==-1;
-              if (__wkWet) {
+              if (__wkWet || __wkPerc>0.1 || __wkInt>0.1) {
                 var __wkSnow=[2,4,8,16,20,27,29,31,33,38].indexOf(__wkCode)!==-1;
                 var __wkMmph=Math.max(__wkInt,0.5);
                 __wkSynth={snow:__wkSnow,mmph:__wkMmph,lat:__wkLat,lon:__wkLon};
