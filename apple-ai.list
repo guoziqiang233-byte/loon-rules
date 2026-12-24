@@ -28,3 +28,7 @@ DOMAIN,mask.apple-dns.net
 DOMAIN-SUFFIX,mask-h2.icloud.com
 DOMAIN-SUFFIX,mask.icloud.com
 DOMAIN-SUFFIX,apple-cloudkit.com
+DOMAIN-SUFFIX,issuer.apple.com
+DOMAIN,ropes.apple.com
+DOMAIN-SUFFIX,app.apple.com
+DOMAIN,sequoia.cdn-apple.com
