@@ -5,6 +5,7 @@
     try { __wkArg = typeof $argument === "string" ? JSON.parse($argument) : ($argument || {}); } catch (e) {}
     var __wkReplaceForeign = __wkArg["Foreign.Replace"] === true || __wkArg["Foreign.Replace"] === "true" || (__wkArg.Foreign && (__wkArg.Foreign.Replace===true||__wkArg.Foreign.Replace==="true"));
     var __wkUrl = (typeof $request !== "undefined" && $request.url) || "";
+    try{console.log("[fix44] guard url="+__wkUrl.slice(0,120));}catch(e){}
     var __wkM = __wkUrl.match(/\/api\/v[23]\/weather\/(?:[^\/]+\/)?(-?[\d.]+)\/(-?[\d.]+)(?:\?|\/|$)/);
     if (__wkM && !__wkReplaceForeign) {
       var __wkLat = parseFloat(__wkM[1]), __wkLon = parseFloat(__wkM[2]);
@@ -29,7 +30,7 @@
               var __wkCode=__wkCodeOff?__wkDV.getUint8(__wkCodeOff):0;
               var __wkPerc=__wkPercOff?__wkDV.getFloat32(__wkPercOff,true):0;
               var __wkInt=__wkIntOff?__wkDV.getFloat32(__wkIntOff,true):0;
-              try{console.log("[fix43] foreign code="+__wkCode+" perc="+__wkPerc+" int="+__wkInt);}catch(e){}
+              try{console.log("[fix44] foreign code="+__wkCode+" perc="+__wkPerc+" int="+__wkInt);}catch(e){}
               var __wkWet=[2,4,7,8,10,11,13,15,16,19,20,21,25,26,27,28,29,31,32,34,35,36,38].indexOf(__wkCode)!==-1;
               if (__wkWet || __wkPerc>0.1 || __wkInt>0.1) {
                 var __wkSnow=[2,4,8,16,20,27,29,31,33,38].indexOf(__wkCode)!==-1;
