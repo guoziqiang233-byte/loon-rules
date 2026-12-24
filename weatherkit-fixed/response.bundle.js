@@ -5,7 +5,7 @@
     try { __wkArg = typeof $argument === "string" ? JSON.parse($argument) : ($argument || {}); } catch (e) {}
     var __wkReplaceForeign = __wkArg["Foreign.Replace"] === true || __wkArg["Foreign.Replace"] === "true" || (__wkArg.Foreign && (__wkArg.Foreign.Replace===true||__wkArg.Foreign.Replace==="true"));
     var __wkUrl = (typeof $request !== "undefined" && $request.url) || "";
-    try{console.log("[fix45] guard url="+__wkUrl.slice(0,120));}catch(e){}
+    try{console.log("[fix46] guard url="+__wkUrl.slice(0,120));}catch(e){}
     var __wkM = __wkUrl.match(/\/api\/v[23]\/weather\/(?:[^\/]+\/)?(-?[\d.]+)\/(-?[\d.]+)(?:\?|\/|$)/);
     if (__wkM && !__wkReplaceForeign) {
       var __wkLat = parseFloat(__wkM[1]), __wkLon = parseFloat(__wkM[2]);
@@ -60,18 +60,18 @@
                 if (__wkWetList.indexOf(__wkCodes[__wkI3])!==-1) __wkWet=true;
                 if (__wkSnowList.indexOf(__wkCodes[__wkI3])!==-1) __wkSnow=true;
               }
-              try{console.log("[fix45] foreign v"+__wkVer+" codes="+__wkCodes.join(",")+" perc="+__wkPerc+" int="+__wkInt+" wet="+(__wkWet?1:0));}catch(e){}
+              try{console.log("[fix46] foreign v"+__wkVer+" codes="+__wkCodes.join(",")+" perc="+__wkPerc+" int="+__wkInt+" wet="+(__wkWet?1:0));}catch(e){}
               if (__wkWet || __wkPerc>0.1 || __wkInt>0.1) {
-                var __wkMmph=Math.max(__wkInt,__wkPerc,0.5);
+                var __wkMmph=Math.max(__wkInt,0.42);
                 __wkSynth={snow:__wkSnow,mmph:__wkMmph,lat:__wkLat,lon:__wkLon};
               }
             } else {
-              try{console.log("[fix45] foreign v"+__wkVer+" no-currentWeather len="+__wkLen);}catch(e){}
+              try{console.log("[fix46] foreign v"+__wkVer+" no-currentWeather len="+__wkLen);}catch(e){}
             }
           } else {
-            try{console.log("[fix45] foreign no-body");}catch(e){}
+            try{console.log("[fix46] foreign no-body");}catch(e){}
           }
-        } catch(e) { try{console.log("[fix45] foreign parse-error "+(e&&e.message||e));}catch(e2){} __wkSynth=null; }
+        } catch(e) { try{console.log("[fix46] foreign parse-error "+(e&&e.message||e));}catch(e2){} __wkSynth=null; }
         if (!__wkSynth) { $done({}); globalThis.$done=function(){}; }
         else {
           globalThis.__wkSynth=1;
@@ -107,7 +107,7 @@ try {
       try {
         var url = typeof opts === "string" ? opts : (opts && opts.url) || "";
         var isBinary = opts && (opts["binary-mode"] || opts.binaryMode);
-        if (!isBinary && url.indexOf("api.caiyunapp.com") !== -1) {
+        if (!isBinary && !globalThis.__wkSynth && url.indexOf("api.caiyunapp.com") !== -1) {
           var key = "weatherkit-fixed.cache." + url.replace(/([?&])begin=\d+/g, "$1begin=X").replace(/(\d+\.\d+),(\d+\.\d+)\//, function(m,a,b){return (Math.round(a*100)/100)+","+(Math.round(b*100)/100)+"/";});
           var cached = null;
           try { cached = JSON.parse($persistentStore.read(key) || "null"); } catch (e) { cached = null; }
