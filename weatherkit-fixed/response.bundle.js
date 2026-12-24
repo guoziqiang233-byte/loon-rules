@@ -5,7 +5,7 @@
     try { __wkArg = typeof $argument === "string" ? JSON.parse($argument) : ($argument || {}); } catch (e) {}
     var __wkReplaceForeign = __wkArg["Foreign.Replace"] === true || __wkArg["Foreign.Replace"] === "true" || (__wkArg.Foreign && (__wkArg.Foreign.Replace===true||__wkArg.Foreign.Replace==="true"));
     var __wkUrl = (typeof $request !== "undefined" && $request.url) || "";
-    try{console.log("[fix49] guard url="+__wkUrl.slice(0,120));}catch(e){}
+    try{console.log("[fix50] guard url="+__wkUrl.slice(0,120));}catch(e){}
     var __wkM = __wkUrl.match(/\/api\/v[23]\/weather\/(?:[^\/]+\/)?(-?[\d.]+)\/(-?[\d.]+)(?:\?|\/|$)/);
     if (__wkM && !__wkReplaceForeign) {
       var __wkLat = parseFloat(__wkM[1]), __wkLon = parseFloat(__wkM[2]);
@@ -39,7 +39,7 @@
             if (__wkCur) {
               var __wkOrigMeta=null;
               try { var __wkMdOff=__wkField(__wkCur,4); var __wkMd=__wkMdOff?__wkIndirect(__wkMdOff):0; if (__wkMd) { var __wkStOff=__wkField(__wkMd,24); var __wkSt=__wkStOff?__wkDV.getUint8(__wkStOff):0; __wkOrigMeta={attributionUrl:__wkStr(__wkMd,4),language:__wkStr(__wkMd,8),providerLogo:__wkStr(__wkMd,14),providerName:__wkStr(__wkMd,16),sourceType:["UNKNOWN","APPLE_INTERNAL","MODELED","STATION"][__wkSt]||null}; } } catch(e) { __wkOrigMeta=null; }
-              try{console.log("[fix49] origMeta name="+(__wkOrigMeta&&__wkOrigMeta.providerName)+" logo="+(__wkOrigMeta&&__wkOrigMeta.providerLogo?1:0));}catch(e){}
+              try{console.log("[fix50] origMeta name="+(__wkOrigMeta&&__wkOrigMeta.providerName)+" logo="+(__wkOrigMeta&&__wkOrigMeta.providerLogo?1:0));}catch(e){}
               var __wkCodes=[];
               if (__wkVer===3) {
                 var __wkVecOff=__wkField(__wkCur,6);
@@ -57,6 +57,41 @@
               var __wkInt=__wkIntOff?__wkDV.getFloat32(__wkIntOff,true):0;
               if (!isFinite(__wkPerc)) __wkPerc=0;
               if (!isFinite(__wkInt)) __wkInt=0;
+              /* fix50: voff22 is perceivedPrecipitationIntensity (not chance); also read forecastHourly current hour */
+              var __wkHourCodes=[], __wkHourPerc=0, __wkHourInt=0, __wkHourChance=0;
+              try {
+                if (__wkVer===3) {
+                  var __wkHOff=__wkField(__wkRoot,10);
+                  var __wkH=__wkHOff?__wkIndirect(__wkHOff):0;
+                  var __wkHoursOff=__wkH?__wkField(__wkH,6):0;
+                  var __wkHours=__wkHoursOff?__wkIndirect(__wkHoursOff):0;
+                  if (__wkHours) {
+                    var __wkHN=Math.min(__wkU32(__wkHours),48), __wkNowS=Math.floor(Date.now()/1000), __wkBest=0, __wkBestDt=1e18;
+                    for (var __wkHi=0;__wkHi<__wkHN;__wkHi++) {
+                      var __wkElOff=__wkHours+4+__wkHi*4;
+                      if (__wkElOff+4>__wkLen) break;
+                      var __wkEl=__wkIndirect(__wkElOff);
+                      if (!__wkEl) continue;
+                      var __wkFsOff=__wkField(__wkEl,4);
+                      var __wkFs=__wkFsOff?Number(__wkDV.getBigInt64(__wkFsOff,true)):0;
+                      var __wkDt=Math.abs(__wkFs-__wkNowS);
+                      if (__wkFs>0 && __wkDt<__wkBestDt) { __wkBestDt=__wkDt; __wkBest=__wkEl; }
+                    }
+                    if (__wkBest && __wkBestDt<=7200) {
+                      var __wkHVecOff=__wkField(__wkBest,14);
+                      var __wkHVec=__wkHVecOff?__wkIndirect(__wkHVecOff):0;
+                      if (__wkHVec) { var __wkHN2=Math.min(__wkU32(__wkHVec),16); for (var __wkHj=0;__wkHj<__wkHN2&&__wkHVec+4+__wkHj<__wkLen;__wkHj++) __wkHourCodes.push(__wkDV.getUint8(__wkHVec+4+__wkHj)); }
+                      var __wkHPOff=__wkField(__wkBest,20), __wkHIOff=__wkField(__wkBest,24), __wkHChOff=__wkField(__wkBest,26);
+                      __wkHourPerc=__wkHPOff?__wkDV.getFloat32(__wkHPOff,true):0;
+                      __wkHourInt=__wkHIOff?__wkDV.getFloat32(__wkHIOff,true):0;
+                      __wkHourChance=__wkHChOff?__wkDV.getFloat32(__wkHChOff,true):0;
+                      if (!isFinite(__wkHourPerc)) __wkHourPerc=0;
+                      if (!isFinite(__wkHourInt)) __wkHourInt=0;
+                      if (!isFinite(__wkHourChance)) __wkHourChance=0;
+                    }
+                  }
+                }
+              } catch(e) { __wkHourCodes=[]; __wkHourPerc=0; __wkHourInt=0; __wkHourChance=0; }
               var __wkWetList=__wkVer===3?[2,4,7,8,10,11,13,15,16,19,20,21,25,26,27,28,29,31,32,33,34,35,36,38]:[1,2,6,7,9,14,15,18,22,26,30,33];
               var __wkSnowList=__wkVer===3?[2,4,8,16,20,27,29,31,33,38]:[1,7,15,26,33];
               var __wkWet=false, __wkSnow=false;
@@ -64,18 +99,43 @@
                 if (__wkWetList.indexOf(__wkCodes[__wkI3])!==-1) __wkWet=true;
                 if (__wkSnowList.indexOf(__wkCodes[__wkI3])!==-1) __wkSnow=true;
               }
-              try{console.log("[fix49] foreign v"+__wkVer+" codes="+__wkCodes.join(",")+" perc="+__wkPerc+" int="+__wkInt+" wet="+(__wkWet?1:0));}catch(e){}
-              if (__wkWet || __wkPerc>0.1 || __wkInt>0.1) {
-                var __wkMmph=Math.max(__wkInt,0.42);
+              var __wkAllCodes=__wkCodes.concat(__wkHourCodes);
+              for (var __wkI4=0;__wkI4<__wkHourCodes.length;__wkI4++) {
+                if (__wkWetList.indexOf(__wkHourCodes[__wkI4])!==-1) __wkWet=true;
+                if (__wkSnowList.indexOf(__wkHourCodes[__wkI4])!==-1) __wkSnow=true;
+              }
+              /* fix50: derive tier from condition codes + perceived intensity + intensity, not a fixed floor.
+                 Minute() perceived thresholds: >0.1 drizzle, >1 rain, >2 heavy; mmph reps 1 / 7 / 25 land mid-tier. */
+              var __wkHeavyList=__wkVer===3?[15,16,18,32,35,2]:[14,15,30];
+              var __wkRainList=__wkVer===3?[25,11,13,19,21,26,28,29,31,34,38,4]:[22,26,2,18,33];
+              var __wkDrizList=__wkVer===3?[7,8,10,20,27]:[6,7,9];
+              var __wkTier=0;
+              for (var __wkI5=0;__wkI5<__wkAllCodes.length;__wkI5++) {
+                var __wkC=__wkAllCodes[__wkI5];
+                if (__wkHeavyList.indexOf(__wkC)!==-1) __wkTier=Math.max(__wkTier,3);
+                else if (__wkRainList.indexOf(__wkC)!==-1) __wkTier=Math.max(__wkTier,2);
+                else if (__wkDrizList.indexOf(__wkC)!==-1) __wkTier=Math.max(__wkTier,1);
+              }
+              var __wkPercMax=Math.max(__wkPerc,__wkHourPerc), __wkIntMax=Math.max(__wkInt,__wkHourInt);
+              if (__wkPercMax>2) __wkTier=Math.max(__wkTier,3);
+              else if (__wkPercMax>1) __wkTier=Math.max(__wkTier,2);
+              else if (__wkPercMax>0.1) __wkTier=Math.max(__wkTier,1);
+              if (__wkIntMax>=11.33) __wkTier=Math.max(__wkTier,3);
+              else if (__wkIntMax>=3.44) __wkTier=Math.max(__wkTier,2);
+              else if (__wkIntMax>=0.08) __wkTier=Math.max(__wkTier,1);
+              try{console.log("[fix50] foreign v"+__wkVer+" codes="+__wkAllCodes.join(",")+" perceived="+__wkPercMax+" int="+__wkIntMax+" chance="+__wkHourChance+" tier="+__wkTier+" wet="+(__wkWet?1:0));}catch(e){}
+              if (__wkTier>0 && (__wkWet || __wkPercMax>0.1 || __wkIntMax>=0.08)) {
+                var __wkRep=[0,1,7,25][__wkTier];
+                var __wkMmph=Math.max(__wkIntMax,__wkRep);
                 __wkSynth={snow:__wkSnow,mmph:__wkMmph,lat:__wkLat,lon:__wkLon,origMeta:__wkOrigMeta};
               }
             } else {
-              try{console.log("[fix49] foreign v"+__wkVer+" no-currentWeather len="+__wkLen);}catch(e){}
+              try{console.log("[fix50] foreign v"+__wkVer+" no-currentWeather len="+__wkLen);}catch(e){}
             }
           } else {
-            try{console.log("[fix49] foreign no-body");}catch(e){}
+            try{console.log("[fix50] foreign no-body");}catch(e){}
           }
-        } catch(e) { try{console.log("[fix49] foreign parse-error "+(e&&e.message||e));}catch(e2){} __wkSynth=null; }
+        } catch(e) { try{console.log("[fix50] foreign parse-error "+(e&&e.message||e));}catch(e2){} __wkSynth=null; }
         if (!__wkSynth) { $done({}); globalThis.$done=function(){}; }
         else {
           globalThis.__wkSynth=1; globalThis.__wkOrigMeta=__wkSynth.origMeta||null;
