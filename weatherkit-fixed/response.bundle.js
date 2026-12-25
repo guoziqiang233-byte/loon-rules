@@ -15,6 +15,8 @@
       if (!__wkInChina) {
         globalThis.__wkForeign=1;
         var __wkSynth=null;
+        var __wkSingleNH=false, __wkNativeNH2=0;
+        try { var __wkDsM=__wkUrl.match(/[?&]dataSets=([^&]+)/); var __wkDs=__wkDsM?decodeURIComponent(__wkDsM[1]).split(",").map(function(x){return x.trim();}).filter(Boolean):[]; __wkSingleNH=(__wkDs.length===1&&__wkDs[0]==="forecastNextHour"); } catch(e) {}
         try {
           var __wkBody=(typeof $response!=="undefined"&&$response&&$response.body)||null;
           var __wkBytes=(typeof ArrayBuffer!=="undefined"&&ArrayBuffer.isView&&ArrayBuffer.isView(__wkBody))?new Uint8Array(__wkBody.buffer,__wkBody.byteOffset,__wkBody.byteLength):(__wkBody instanceof ArrayBuffer?new Uint8Array(__wkBody):(typeof __wkBody==="string"?Uint8Array.from(__wkBody,function(c){return c.charCodeAt(0)&255;}):(Array.isArray(__wkBody)?new Uint8Array(__wkBody):null)));
@@ -34,6 +36,7 @@
             var __wkStr=function(table,voff){ var o=__wkField(table,voff); if(!o) return null; var t=__wkIndirect(o); if(!t) return null; var n=__wkU32(t); if(n>2048||t+4+n>__wkLen) return null; var out="",j=t+4,end=t+4+n; while(j<end){ var c=__wkBytes[j++]; if(c<128) out+=String.fromCharCode(c); else if(c>=194&&c<224&&j<end) out+=String.fromCharCode(((c&31)<<6)|(__wkBytes[j++]&63)); else if(c>=224&&c<240&&j+1<end) out+=String.fromCharCode(((c&15)<<12)|((__wkBytes[j++]&63)<<6)|(__wkBytes[j++]&63)); else if(c>=240&&j+2<end){ var cp=((c&7)<<18)|((__wkBytes[j++]&63)<<12)|((__wkBytes[j++]&63)<<6)|(__wkBytes[j++]&63); cp-=65536; out+=String.fromCharCode(55296+(cp>>10),56320+(cp&1023)); } else out+="\uFFFD"; } return out; };
             var __wkVer=(__wkUrl.indexOf("/api/v3/")!==-1)?3:2;
             var __wkRoot=__wkU32(0);
+            try { var __wkNHOff2=__wkField(__wkRoot,__wkVer===3?14:12); __wkNativeNH2=__wkNHOff2?1:0; } catch(e) {}
             var __wkCurOff=(__wkRoot>0&&__wkRoot+4<=__wkLen)?__wkField(__wkRoot,6):0;
             var __wkCur=__wkCurOff?__wkIndirect(__wkCurOff):0;
             if (__wkCur) {
@@ -116,7 +119,7 @@
                  Minute() perceived thresholds: >0.1 drizzle, >1 rain, >2 heavy; mmph reps 1 / 7 / 25 land mid-tier. */
               var __wkHeavyList=__wkVer===3?[15,16,18,32,35,2]:[14,15,30];
               var __wkRainList=__wkVer===3?[25,11,13,19,21,26,28,29,31,34,38,4]:[22,26,2,18,33];
-              var __wkDrizList=__wkVer===3?[7,8,10,20,27]:[6,7,9];
+              var __wkDrizList=__wkVer===3?[7,8,10,20,27,33]:[6,7,9]; /* fix56: SUN_FLURRIES=33 */
               var __wkTier=0;
               for (var __wkI5=0;__wkI5<__wkAllCodes.length;__wkI5++) {
                 var __wkC=__wkAllCodes[__wkI5];
@@ -178,7 +181,19 @@
             try{console.log("[fix52] foreign no-body");}catch(e){}
           }
         } catch(e) { try{console.log("[fix52] foreign parse-error "+(e&&e.message||e));}catch(e2){} __wkSynth=null; }
-        if (!__wkSynth) { $done({}); globalThis.$done=function(){}; }
+        if (!__wkSynth && __wkSingleNH && !__wkNativeNH2) {
+          /* fix56: foreign single forecastNextHour (empty body, no currentWeather):
+             let main script pull real ColorfulClouds minutely and inject. */
+          globalThis.__wkSynth=1; globalThis.__wkSingleNextHour=1;
+          try { __wkArg["DataSets"]="forecastNextHour"; globalThis.$argument=__wkArg; } catch(e) {}
+          try{console.log("[fix56] foreign single forecastNextHour -> caiyun minutely inject");}catch(e){}
+        } else if (!__wkSynth) {
+          /* fix56: guard passthrough; empty DataSets stops main script white-running
+             ColorfulClouds/QWeather fetches for a response we keep untouched. */
+          try { __wkArg["DataSets"]=""; globalThis.$argument=__wkArg; } catch(e) {}
+          try{console.log("[fix56] foreign passthrough, main datasets cleared");}catch(e){}
+          $done({}); globalThis.$done=function(){};
+        }
         else {
           globalThis.__wkSynth=1; globalThis.__wkOrigMeta=__wkSynth.origMeta||null;
           try { __wkArg["DataSets"]="forecastNextHour"; globalThis.$argument=__wkArg; } catch(e) {}
@@ -203,7 +218,21 @@
                           var __wkReal=typeof __wkData==="string"?JSON.parse(__wkData):__wkData;
                           var __wkP2h=__wkReal&&__wkReal.result&&__wkReal.result.minutely&&__wkReal.result.minutely.precipitation_2h;
                           if (__wkReal.status==="ok" && __wkReal.result.minutely.status==="ok" && Array.isArray(__wkP2h) && __wkP2h.length>=61 && __wkP2h.slice(0,61).every(function(v){return isFinite(v);})) {
-                            try{console.log("[fix55] foreign real caiyun minutely ok first="+__wkP2h[0]+" p30="+__wkP2h[30]+" p60="+__wkP2h[60]);}catch(e){}
+                            var __wkFirst30Max=0; for(var __wkFi=0;__wkFi<31;__wkFi++) __wkFirst30Max=Math.max(__wkFirst30Max,__wkP2h[__wkFi]||0);
+                            /* perceived<0.1 <=> mmph<=0.416 (Minute LIGHT range 0.08..3.44) */
+                            if (__wkFirst30Max<=0.416) {
+                              var __wkCurve2=__wkSynth.curve&&__wkSynth.curve.length===61?__wkSynth.curve:[];
+                              var __wkMerged=__wkP2h.slice();
+                              for(var __wkMi2=0;__wkMi2<61;__wkMi2++) __wkMerged[__wkMi2]=Math.max(__wkP2h[__wkMi2]||0, __wkCurve2.length?__wkCurve2[__wkMi2]:__wkSynth.mmph);
+                              __wkReal.result.minutely.precipitation_2h=__wkMerged;
+                              __wkReal.result.minutely.description=__wkSynth.snow?"未来1小时有雪":"未来1小时有雨";
+                              var __wkProb2=Array.isArray(__wkReal.result.minutely.probability)?__wkReal.result.minutely.probability.slice():[0,0,0,0];
+                              for(var __wkPi=0;__wkPi<4;__wkPi++) __wkProb2[__wkPi]=Math.max(__wkProb2[__wkPi]||0, (__wkSynth.prob&&__wkSynth.prob[__wkPi])||0);
+                              __wkReal.result.minutely.probability=__wkProb2;
+                              try{console.log("[fix56] foreign caiyun near-zero first30max="+__wkFirst30Max+" merged max(synth,real) first="+__wkMerged[0]+" p30="+__wkMerged[30]);}catch(e){}
+                              cb(null,{status:200,headers:{"Content-Type":"application/json"}},JSON.stringify(__wkReal)); return;
+                            }
+                            try{console.log("[fix56] foreign real caiyun minutely ok first="+__wkP2h[0]+" p30="+__wkP2h[30]+" p60="+__wkP2h[60]);}catch(e){}
                             cb(__wkErr,__wkResp,__wkData); return;
                           }
                         }
