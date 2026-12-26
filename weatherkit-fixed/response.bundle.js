@@ -181,17 +181,30 @@
             try{console.log("[fix52] foreign no-body");}catch(e){}
           }
         } catch(e) { try{console.log("[fix52] foreign parse-error "+(e&&e.message||e));}catch(e2){} __wkSynth=null; }
-        if (!__wkSynth && __wkSingleNH && !__wkNativeNH2) {
-          /* fix56: foreign single forecastNextHour (empty body, no currentWeather):
-             let main script pull real ColorfulClouds minutely and inject. */
-          globalThis.__wkSynth=1; globalThis.__wkSingleNextHour=1;
-          try { __wkArg["DataSets"]="forecastNextHour"; globalThis.$argument=__wkArg; } catch(e) {}
-          try{console.log("[fix56] foreign single forecastNextHour -> caiyun minutely inject");}catch(e){}
-        } else if (!__wkSynth) {
+        /* fix58: foreign minute chart uses Apple native data only, never ColorfulClouds.
+           Full response synthesizes from Apple current/hourly and caches it;
+           single forecastNextHour (empty, no current/hourly) reuses that cache. */
+        try {
+          if (__wkSynth && typeof $persistentStore!=="undefined" && $persistentStore.write) {
+            $persistentStore.write(JSON.stringify({ts:Math.floor(Date.now()/1000),lat:__wkSynth.lat,lon:__wkSynth.lon,snow:__wkSynth.snow,mmph:__wkSynth.mmph,curve:__wkSynth.curve,prob:__wkSynth.prob,origMeta:__wkSynth.origMeta}),"wkForeignSynthV1");
+          } else if (!__wkSynth && __wkSingleNH && !__wkNativeNH2 && typeof $persistentStore!=="undefined" && $persistentStore.read) {
+            var __wkCached=JSON.parse($persistentStore.read("wkForeignSynthV1")||"null");
+            var __wkAge=__wkCached?Math.floor(Date.now()/1000)-(__wkCached.ts||0):1e9;
+            if (__wkCached && __wkAge>=0 && __wkAge<=2100 && Math.abs((__wkCached.lat||0)-__wkLat)<0.5 && Math.abs((__wkCached.lon||0)-__wkLon)<0.5 && Array.isArray(__wkCached.curve) && __wkCached.curve.length===61) {
+              var __wkShift=Math.min(60,Math.floor(__wkAge/60)), __wkShifted=[];
+              for (var __wkSi=0;__wkSi<61;__wkSi++) __wkShifted.push(__wkCached.curve[Math.min(60,__wkSi+__wkShift)]);
+              __wkSynth={snow:!!__wkCached.snow,mmph:__wkCached.mmph||__wkShifted[0]||0,curve:__wkShifted,prob:__wkCached.prob,lat:__wkLat,lon:__wkLon,origMeta:__wkCached.origMeta||null};
+              globalThis.__wkSingleNextHour=1;
+              try{console.log("[fix58] foreign single forecastNextHour -> cached Apple synth age="+__wkAge+" first="+__wkShifted[0]);}catch(e){}
+            }
+          }
+        } catch(e) {}
+        if (!__wkSynth) {
           /* fix56: guard passthrough; empty DataSets stops main script white-running
              ColorfulClouds/QWeather fetches for a response we keep untouched. */
           try { __wkArg["DataSets"]=""; globalThis.$argument=__wkArg; } catch(e) {}
-          try{console.log("[fix56] foreign passthrough, main datasets cleared");}catch(e){}
+          try{ if(!__wkSingleNH && typeof $persistentStore!=="undefined" && $persistentStore.write) $persistentStore.write(null,"wkForeignSynthV1"); }catch(e){}
+          try{console.log("[fix58] foreign passthrough, main datasets cleared");}catch(e){}
           $done({}); globalThis.$done=function(){};
         }
         else {
@@ -204,42 +217,17 @@
                 try {
                   var __wkU=typeof opts==="string"?opts:(opts&&opts.url)||"";
                   if (__wkU.indexOf("api.caiyunapp.com")!==-1 && __wkU.indexOf("/minutely")!==-1) {
-                    /* fix55: foreign locations try real ColorfulClouds minutely first
-                       (KR supported); only fall back to synthesized curve on failure. */
+                    /* fix58: synthesized from Apple current/hourly only. */
                     var __wkSynthCb=function(){
                       var __wkNow=Math.floor(Date.now()/1000);
                       var __wkArr=__wkSynth.curve&&__wkSynth.curve.length===61?__wkSynth.curve.slice():[]; if(!__wkArr.length){for(var __wkI=0;__wkI<61;__wkI++) __wkArr.push(__wkSynth.mmph);}
                       var __wkJson=JSON.stringify({status:"ok",server_time:__wkNow,location:[__wkSynth.lat,__wkSynth.lon],result:{minutely:{status:"ok",description:__wkSynth.snow?"未来1小时有雪":"未来1小时有雨",probability:(__wkSynth.prob&&__wkSynth.prob.length===4?__wkSynth.prob:[1,1,1,1]),precipitation_2h:__wkArr}}});
                       cb(null,{status:200,headers:{"Content-Type":"application/json"}},__wkJson);
                     };
-                    return __wkOrigGet2(opts,function(__wkErr,__wkResp,__wkData){
-                      try {
-                        if (!__wkErr && __wkResp && __wkResp.status>=200 && __wkResp.status<300 && __wkData) {
-                          var __wkReal=typeof __wkData==="string"?JSON.parse(__wkData):__wkData;
-                          var __wkP2h=__wkReal&&__wkReal.result&&__wkReal.result.minutely&&__wkReal.result.minutely.precipitation_2h;
-                          if (__wkReal.status==="ok" && __wkReal.result.minutely.status==="ok" && Array.isArray(__wkP2h) && __wkP2h.length>=61 && __wkP2h.slice(0,61).every(function(v){return isFinite(v);})) {
-                            var __wkFirst30Max=0; for(var __wkFi=0;__wkFi<31;__wkFi++) __wkFirst30Max=Math.max(__wkFirst30Max,__wkP2h[__wkFi]||0);
-                            /* perceived<0.1 <=> mmph<=0.416 (Minute LIGHT range 0.08..3.44) */
-                            if (__wkFirst30Max<=0.416) {
-                              var __wkCurve2=__wkSynth.curve&&__wkSynth.curve.length===61?__wkSynth.curve:[];
-                              var __wkMerged=__wkP2h.slice();
-                              for(var __wkMi2=0;__wkMi2<61;__wkMi2++) __wkMerged[__wkMi2]=Math.max(__wkP2h[__wkMi2]||0, __wkCurve2.length?__wkCurve2[__wkMi2]:__wkSynth.mmph);
-                              __wkReal.result.minutely.precipitation_2h=__wkMerged;
-                              __wkReal.result.minutely.description=__wkSynth.snow?"未来1小时有雪":"未来1小时有雨";
-                              var __wkProb2=Array.isArray(__wkReal.result.minutely.probability)?__wkReal.result.minutely.probability.slice():[0,0,0,0];
-                              for(var __wkPi=0;__wkPi<4;__wkPi++) __wkProb2[__wkPi]=Math.max(__wkProb2[__wkPi]||0, (__wkSynth.prob&&__wkSynth.prob[__wkPi])||0);
-                              __wkReal.result.minutely.probability=__wkProb2;
-                              try{console.log("[fix56] foreign caiyun near-zero first30max="+__wkFirst30Max+" merged max(synth,real) first="+__wkMerged[0]+" p30="+__wkMerged[30]);}catch(e){}
-                              cb(null,{status:200,headers:{"Content-Type":"application/json"}},JSON.stringify(__wkReal)); return;
-                            }
-                            try{console.log("[fix56] foreign real caiyun minutely ok first="+__wkP2h[0]+" p30="+__wkP2h[30]+" p60="+__wkP2h[60]);}catch(e){}
-                            cb(__wkErr,__wkResp,__wkData); return;
-                          }
-                        }
-                      } catch(e) {}
-                      try{console.log("[fix55] foreign caiyun minutely failed, synth fallback");}catch(e){}
-                      __wkSynthCb();
-                    });
+                    /* fix58: do not fetch ColorfulClouds for foreign locations;
+                       answer with the Apple-native synthesized curve only. */
+                    try{console.log("[fix58] foreign minutely -> Apple synth, caiyun not fetched first="+(__wkSynth.curve?__wkSynth.curve[0]:__wkSynth.mmph));}catch(e){}
+                    __wkSynthCb(); return;
                   }
                 } catch(e) {}
                 return __wkOrigGet2(opts,cb);
