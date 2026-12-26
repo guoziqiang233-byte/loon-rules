@@ -1,5 +1,5 @@
 #!name = 支付宝小程序去广告
-#!desc = 支付宝小程序去广告（原生 Loon）。覆盖哈啰/饿了么/高德/菜鸟/淘票票/交行信用卡及肯德基/麦当劳/瑞幸/京东/12306/顺丰/滴滴/携程等约60个小程序的开屏/弹窗/悬浮/推荐广告。注意：Loon 规则全设备生效，同一商家的 App 也可能受影响；某些规则需清缓存后生效；异常时先关闭本插件。
+#!desc = 支付宝常用小程序去开屏、弹窗和推荐广告。
 #!author = 阿伦
 #!homepage = https://github.com/guoziqiang233-byte/loon-rules/tree/main/alipay-mini
 #!icon = https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/Filter/AdBlock.png
